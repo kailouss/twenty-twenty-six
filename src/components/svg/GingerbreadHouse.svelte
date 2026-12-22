@@ -53,7 +53,7 @@
   <rect x="-136" y="-22" width="272" height="6" fill="#EADAC6" />
 
   <!-- ======================== 1ST STOREY WALLS ======================== -->
-  <rect x="-126" y="-128" width="252" height="106" fill="#B56532" />
+  <rect x="-126" y="-128" width="252" height="106" fill="#B56532" stroke="#4A2510" stroke-width="3" />
   <!-- Subtle horizontal cookie texture stripes -->
   <rect x="-126" y="-110" width="252" height="3" fill="#9E5425" opacity="0.35" />
   <rect x="-126" y="-86" width="252" height="3" fill="#9E5425" opacity="0.35" />
@@ -94,9 +94,9 @@
   </g>
 
   <!-- ======================== 2ND STOREY WALLS ======================== -->
-  <rect x="-120" y="-242" width="240" height="114" fill="#BE6D38" />
+  <rect x="-120" y="-242" width="240" height="114" fill="#BE6D38" stroke="#4A2510" stroke-width="3" />
   <!-- Gable triangle wall (left side, matching outline) -->
-  <polygon points="-124,-236 -36,-324 52,-236" fill="#C7743D" />
+  <polygon points="-124,-236 -36,-324 52,-236" fill="#C7743D" stroke="#4A2510" stroke-width="3" stroke-linejoin="round" />
 
   <!-- 2nd Storey Left Arched Window (matching outline!) -->
   <g transform="translate(-36, -196)">
@@ -169,7 +169,7 @@
 
   <!-- ======================== PORCH ROOF & 3 WHITE ICING COLUMNS ======================== -->
   <!-- Sloped porch roof -->
-  <polygon points="-136,-146 136,-146 152,-124 -152,-124" fill="#8C4820" />
+  <polygon points="-136,-146 136,-146 152,-124 -152,-124" fill="#8C4820" stroke="#4A2510" stroke-width="2.5" stroke-linejoin="round" />
   <!-- Thick scalloped cream frosting along porch roof -->
   <path
     d="M -140 -146 L 140 -146 L 154 -124

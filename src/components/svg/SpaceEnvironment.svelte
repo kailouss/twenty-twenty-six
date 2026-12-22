@@ -1,5 +1,6 @@
 <script lang="ts">
   import GingerbreadHouse from './GingerbreadHouse.svelte';
+  import IllustratedPineTree from './IllustratedPineTree.svelte';
 
   interface Props {
     canEnterHouse?: boolean;
@@ -340,16 +341,12 @@
   <!-- Warm golden window light spill on the snow in front of the gingerbread house -->
   <ellipse cx="295" cy="596" rx="220" ry="38" fill="url(#ext-house-warmth)" />
 
-  <!-- Far-left Christmas Tree -->
+  <!-- Far-left Illustrated Christmas Tree -->
   <g transform="translate(82, 568)">
-    <ellipse cx="0" cy="4" rx="52" ry="9" fill="#C4D6E8" />
-    <rect x="-12" y="-28" width="24" height="32" rx="4" fill="#7D4F35" />
-    <polygon points="0,-138 -48,-56 48,-56" fill="#1F7A53" />
-    <polygon points="0,-106 -58,-18 58,-18" fill="#196645" />
-    <path
-      d="M 0 -152 L 4 -142 L 15 -141 L 7 -134 L 9 -123 L 0 -129 L -9 -123 L -7 -134 L -15 -141 L -4 -142 Z"
-      fill="#FFD166"
-    />
+    <ellipse cx="0" cy="4" rx="54" ry="9" fill="#C4D6E8" />
+    <g transform="scale(0.36)">
+      <IllustratedPineTree showStar={true} outlined={true} />
+    </g>
     {#each smallTreeLightsLeft as light}
       <g class={`xmas-light xmas-light-g${light.group}`} transform={`translate(${light.x}, ${light.y})`}>
         <circle cx="0" cy="0" r="10" fill={light.color} opacity="0.34" />
@@ -397,21 +394,11 @@
     <path d="M 292 -12 L 296 -2 L 306 1 L 296 4 L 292 14 L 288 4 L 278 1 L 288 -2 Z" fill="#FFD166" />
   </g>
 
-  <!-- Hero Big Christmas Tree between Gingerbread House & Sleigh landing area -->
+  <!-- Hero Big Illustrated Christmas Tree between Gingerbread House & Sleigh landing area -->
   <g transform="translate(595, 568)">
-    <ellipse cx="0" cy="6" rx="88" ry="13" fill="#C4D6E8" />
-    <rect x="-18" y="-38" width="36" height="44" rx="5" fill="#7D4F35" />
-    <polygon points="0,-225 -52,-130 52,-130" fill="#258F62" />
-    <polygon points="0,-176 -72,-74 72,-74" fill="#1F7A53" />
-    <polygon points="0,-124 -90,-14 90,-14" fill="#186644" />
-    <path d="M -52 -130 Q -36 -122 -22 -130 M 22 -130 Q 36 -122 52 -130" stroke="#EAF3FC" stroke-width="5" stroke-linecap="round" fill="none" />
-    <path d="M -72 -74 Q -52 -66 -34 -74 M 34 -74 Q 52 -66 72 -74" stroke="#EAF3FC" stroke-width="5" stroke-linecap="round" fill="none" />
-    <g transform="translate(0, -236)">
-      <circle cx="0" cy="0" r="24" fill="#FFD166" opacity="0.28" />
-      <path
-        d="M 0 -20 L 5.5 -6.5 L 20 -5.5 L 9 4 L 12.5 18 L 0 10 L -12.5 18 L -9 4 L -20 -5.5 L -5.5 -6.5 Z"
-        fill="#FFD166"
-      />
+    <ellipse cx="0" cy="6" rx="92" ry="13" fill="#C4D6E8" />
+    <g transform="scale(0.55)">
+      <IllustratedPineTree showStar={true} outlined={true} />
     </g>
     {#each heroTreeLights as light}
       <g class={`xmas-light xmas-light-g${light.group}`} transform={`translate(${light.x}, ${light.y})`}>
@@ -419,28 +406,24 @@
         <circle cx="0" cy="0" r="5.2" fill={light.color} />
       </g>
     {/each}
-    <g transform="translate(-56, -24)">
+    <g transform="translate(-56, -24)" stroke="#4A2510" stroke-width="2">
       <rect x="0" y="0" width="30" height="26" rx="4" fill="#FF4D6D" />
-      <rect x="12" y="0" width="6" height="26" fill="#FFD166" />
-      <rect x="0" y="10" width="30" height="6" fill="#FFD166" />
+      <rect x="12" y="0" width="6" height="26" fill="#FFD166" stroke="none" />
+      <rect x="0" y="10" width="30" height="6" fill="#FFD166" stroke="none" />
     </g>
-    <g transform="translate(30, -20)">
+    <g transform="translate(30, -20)" stroke="#4A2510" stroke-width="2">
       <rect x="0" y="0" width="26" height="22" rx="4" fill="#4CC9F0" />
-      <rect x="10" y="0" width="6" height="22" fill="#FFFFFF" />
-      <rect x="0" y="8" width="26" height="5" fill="#FFFFFF" />
+      <rect x="10" y="0" width="6" height="22" fill="#FFFFFF" stroke="none" />
+      <rect x="0" y="8" width="26" height="5" fill="#FFFFFF" stroke="none" />
     </g>
   </g>
 
-  <!-- Far-right Christmas Tree -->
+  <!-- Far-right Illustrated Christmas Tree -->
   <g transform="translate(1190, 568)">
-    <ellipse cx="0" cy="4" rx="54" ry="9" fill="#C4D6E8" />
-    <rect x="-12" y="-30" width="24" height="34" rx="4" fill="#7D4F35" />
-    <polygon points="0,-148 -50,-60 50,-60" fill="#1F7A53" />
-    <polygon points="0,-112 -60,-18 60,-18" fill="#186644" />
-    <path
-      d="M 0 -162 L 4 -152 L 15 -151 L 7 -144 L 9 -133 L 0 -139 L -9 -133 L -7 -144 L -15 -151 L -4 -152 Z"
-      fill="#FFD166"
-    />
+    <ellipse cx="0" cy="4" rx="56" ry="9" fill="#C4D6E8" />
+    <g transform="scale(0.38)">
+      <IllustratedPineTree showStar={true} outlined={true} />
+    </g>
     {#each smallTreeLightsRight as light}
       <g class={`xmas-light xmas-light-g${light.group}`} transform={`translate(${light.x}, ${light.y})`}>
         <circle cx="0" cy="0" r="10" fill={light.color} opacity="0.34" />

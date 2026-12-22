@@ -26,6 +26,7 @@ export interface PlacedDecoration {
   x: number; // SVG coordinate (0..1280)
   y: number; // SVG coordinate (0..720)
   scale: number;
+  rotation: number; // degrees
 }
 
 export const PAINT_PALETTE = [
