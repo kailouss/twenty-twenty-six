@@ -2,8 +2,9 @@
   import { onMount } from 'svelte';
   import type gsap from 'gsap';
   import SpaceEnvironment from './svg/SpaceEnvironment.svelte';
-  import RocketShip from './svg/RocketShip.svelte';
+  import ChristmasSleigh from './svg/ChristmasSleigh.svelte';
   import BeanCharacter from './svg/BeanCharacter.svelte';
+  import WrappedShowcase from './svg/WrappedShowcase.svelte';
   import SnowOverlay from './svg/SnowOverlay.svelte';
   import { createRocketTimeline } from '../lib/createRocketTimeline';
 
@@ -13,7 +14,6 @@
     onStart: () => void;
     onReplay: () => void;
     onTimelineReady?: (tl: gsap.core.Timeline) => void;
-    onTimeUpdate?: (time: number, progress: number) => void;
     onComplete?: () => void;
   }
 
@@ -23,7 +23,6 @@
     onStart,
     onReplay,
     onTimelineReady,
-    onTimeUpdate,
     onComplete,
   }: Props = $props();
 
@@ -33,9 +32,7 @@
     if (!svgEl) return;
     const { timeline, revert } = createRocketTimeline(
       svgEl,
-      (time, progress) => {
-        onTimeUpdate?.(time, progress);
-      },
+      undefined,
       () => {
         onComplete?.();
       }
@@ -48,48 +45,44 @@
   });
 </script>
 
-<div class="stage-frame">
+<div class="stage-fullscreen">
   <svg
     bind:this={svgEl}
     class="stage-svg"
     viewBox="0 0 1280 720"
     preserveAspectRatio="xMidYMid slice"
     role="img"
-    aria-label="Christmas Edition 24-second animation of a bean astronaut boarding a rocket on a sunny day, flying through space, and landing at the snowy North Pole under a full moon"
+    aria-label="Christmas animation of a bean astronaut boarding a reindeer sleigh on a sunny day, flying through space, and landing at a snowy 2-storey gingerbread house where Santa waves hello"
   >
     <SpaceEnvironment />
-    <RocketShip />
+    <ChristmasSleigh />
     <BeanCharacter />
+    <WrappedShowcase />
     <SnowOverlay />
   </svg>
 
   {#if !hasStarted}
     <div class="stage-overlay">
-      <button class="start-cta" onclick={onStart} aria-label="Start rocket launch animation">
+      <button class="start-cta" onclick={onStart} aria-label="Start animation">
         <span class="start-icon" aria-hidden="true">▶</span>
-        <span>Start Launch</span>
+        <span>Start</span>
       </button>
     </div>
   {:else if hasFinished}
     <div class="stage-overlay bottom-right">
-      <button class="replay-cta" onclick={onReplay} aria-label="Replay rocket animation">
-        ↺ Replay Journey
+      <button class="replay-cta" onclick={onReplay} aria-label="Replay animation">
+        ↺ Replay
       </button>
     </div>
   {/if}
 </div>
 
 <style>
-  .stage-frame {
+  .stage-fullscreen {
     position: relative;
-    width: 100%;
-    max-width: min(1280px, calc((100vh - 190px) * 16 / 9));
-    aspect-ratio: 16 / 9;
-    border-radius: 20px;
+    width: 100vw;
+    height: 100vh;
     overflow: hidden;
-    box-shadow:
-      0 24px 60px rgba(20, 24, 52, 0.22),
-      0 4px 16px rgba(20, 24, 52, 0.1);
     background: #bfe7fa;
   }
 
@@ -105,13 +98,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(15, 27, 61, 0.16);
+    background: rgba(15, 27, 61, 0.14);
     backdrop-filter: blur(2px);
     z-index: 10;
   }
 
   .stage-overlay.bottom-right {
-    inset: auto 20px 20px auto;
+    inset: auto 24px 24px auto;
     background: transparent;
     backdrop-filter: none;
   }
@@ -123,10 +116,10 @@
     border: 3px solid #ffffff;
     background: #d9383a;
     color: #ffffff;
-    font-size: 1.25rem;
+    font-size: 1.3rem;
     font-weight: 800;
-    letter-spacing: 0.01em;
-    padding: 16px 34px;
+    letter-spacing: 0.02em;
+    padding: 16px 40px;
     border-radius: 999px;
     cursor: pointer;
     box-shadow:
@@ -137,7 +130,7 @@
 
   .start-cta:hover {
     background: #bf2b2d;
-    transform: translateY(-2px) scale(1.03);
+    transform: translateY(-2px) scale(1.04);
     box-shadow:
       0 18px 38px rgba(217, 56, 58, 0.5),
       0 6px 16px rgba(15, 27, 61, 0.24);
@@ -148,17 +141,17 @@
   }
 
   .start-icon {
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     line-height: 1;
   }
 
   .replay-cta {
-    border: 2px solid rgba(255, 255, 255, 0.78);
-    background: rgba(15, 27, 61, 0.82);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    background: rgba(15, 27, 61, 0.8);
     color: #ffffff;
     font-size: 0.95rem;
     font-weight: 700;
-    padding: 10px 20px;
+    padding: 10px 22px;
     border-radius: 999px;
     cursor: pointer;
     backdrop-filter: blur(8px);

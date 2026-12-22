@@ -1,11 +1,12 @@
 <script lang="ts">
-  // Flat-vector bean character (Christmas Edition) inspired by the reference illustration:
-  // solid vibrant fill, zero strokes on body, stick limbs, oval eyes, D-smile, bubble visor + cute Santa hat.
+  // Flat-vector bean character inspired by the reference illustration.
+  // Wears a full astronaut suit (helmet, collar, spacesuit belt) during departure & space flight,
+  // which is cleanly removed once landed at the North Pole!
 </script>
 
-<g id="bean-character" transform="translate(120, 528)">
+<g id="bean-character" transform="translate(115, 528)">
   <!-- Soft elliptical ground shadow -->
-  <ellipse id="char-shadow" cx="0" cy="46" rx="34" ry="8" fill="#B8C4CE" opacity="0.7" />
+  <ellipse id="char-shadow" cx="0" cy="46" rx="34" ry="8" fill="#9BB5A2" opacity="0.65" />
 
   <!-- Animated upper assembly (handles walk bounce & squash/stretch) -->
   <g id="char-rig">
@@ -46,6 +47,11 @@
 
     <!-- Bean/egg body -->
     <g id="char-body">
+      <!-- Cute coral hair tuft (matches reference style, revealed clearly once helmet is removed) -->
+      <path
+        d="M -6 -44 Q -2 -58 4 -47 Q 10 -57 12 -43 Z"
+        fill="#EB5E3C"
+      />
       <!-- Main egg-shaped silhouette -->
       <path
         d="M 0 -46 C 23 -46, 31 -22, 31 2 C 31 24, 18 32, 0 32 C -18 32, -31 24, -31 2 C -31 -22, -23 -46, 0 -46 Z"
@@ -60,17 +66,11 @@
       <!-- Soft belly highlight -->
       <ellipse cx="10" cy="4" rx="11" ry="16" fill="#54BDF2" opacity="0.28" />
 
-      <!-- Festive cozy red scarf & gold buckle belt -->
-      <rect x="-29" y="10" width="58" height="7" rx="3.5" fill="#D9383A" />
-      <rect x="-7" y="9" width="14" height="9" rx="3" fill="#F7C143" />
-
-      <!-- Face group (slightly offset right since walking left-to-right) -->
+      <!-- Face group -->
       <g id="char-face" transform="translate(4, -14)">
-        <!-- Eyes -->
         <g id="char-eyes">
           <ellipse cx="-8" cy="-3" rx="3.8" ry="6" fill="#1A1A1A" />
           <ellipse cx="9" cy="-3" rx="3.8" ry="6" fill="#1A1A1A" />
-          <!-- Tiny lively eye glints -->
           <circle cx="-6.8" cy="-5" r="1.2" fill="#FFFFFF" />
           <circle cx="10.2" cy="-5" r="1.2" fill="#FFFFFF" />
         </g>
@@ -79,19 +79,21 @@
           d="M -11 7 L 12 7 C 11 19, -10 19, -11 7 Z"
           fill="#1A1A1A"
         />
-        <!-- Cute little tongue peek -->
         <path
           d="M -4 14 Q 0.5 11 5 14 Q 0.5 17 -4 14 Z"
           fill="#E86B94"
         />
       </g>
 
-      <!-- Clear flat-vector bubble space helmet -->
-      <g id="char-helmet">
+      <!-- Astronaut Suit (retained for departure & space flight, removed once landed at North Pole!) -->
+      <g id="char-astronaut-suit">
+        <!-- Spacesuit torso belt & chest pack -->
+        <rect x="-29" y="10" width="58" height="8" rx="4" fill="#F7F5EE" />
+        <rect x="-8" y="9" width="16" height="10" rx="3" fill="#F7C143" />
         <!-- Helmet collar ring -->
         <rect x="-28" y="-2" width="56" height="6" rx="3" fill="#F7F5EE" />
         <rect x="-25" y="1" width="50" height="3" rx="1.5" fill="#D9383A" />
-        <!-- Translucent glass dome -->
+        <!-- Clear bubble space helmet -->
         <circle cx="0" cy="-22" r="35" fill="#B8ECFF" opacity="0.24" />
         <circle
           cx="0"
@@ -100,7 +102,7 @@
           fill="none"
           stroke="#FFFFFF"
           stroke-width="2.5"
-          opacity="0.72"
+          opacity="0.78"
         />
         <!-- Crisp specular highlight arc -->
         <path
@@ -109,19 +111,9 @@
           stroke="#FFFFFF"
           stroke-width="4"
           stroke-linecap="round"
-          opacity="0.82"
+          opacity="0.85"
         />
-        <circle cx="-25" cy="-27" r="2.2" fill="#FFFFFF" opacity="0.82" />
-
-        <!-- Festive flat-vector Santa hat perched on top of the helmet -->
-        <g transform="translate(0, -54) rotate(-8)">
-          <path
-            d="M -22 4 C -16 -22, 6 -28, 26 -10 C 16 -12, 8 -8, 16 4 Z"
-            fill="#D9383A"
-          />
-          <rect x="-24" y="0" width="46" height="10" rx="5" fill="#FFFFFF" />
-          <circle cx="27" cy="-9" r="6.5" fill="#FFFFFF" />
-        </g>
+        <circle cx="-25" cy="-27" r="2.2" fill="#FFFFFF" opacity="0.85" />
       </g>
     </g>
 

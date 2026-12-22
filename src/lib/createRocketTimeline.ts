@@ -1,34 +1,17 @@
 import gsap from 'gsap';
+import { WRAPPED_MONTHS } from './wrappedMonths';
 
-export const TOTAL_DURATION = 24;
-
-export interface ActInfo {
-  id: string;
-  label: string;
-  start: number;
-  end: number;
-}
-
-export const ANIMATION_ACTS: ActInfo[] = [
-  { id: 'approach', label: '1. Sunny Departure', start: 0, end: 5.0 },
-  { id: 'liftoff', label: '2. Liftoff & Pitch', start: 5.0, end: 8.5 },
-  { id: 'space', label: '3. Deep Space Flight', start: 8.5, end: 17.5 },
-  { id: 'landing', label: '4. North Pole Landing', start: 17.5, end: 24.0 },
-];
-
-export function getActForTime(time: number): ActInfo {
-  const t = Math.max(0, Math.min(TOTAL_DURATION, time));
-  return (
-    ANIMATION_ACTS.find((act) => t >= act.start && t < act.end) ??
-    ANIMATION_ACTS[ANIMATION_ACTS.length - 1]
-  );
-}
+export const TOTAL_DURATION = 38.5;
 
 /**
- * Creates a deterministic 24.0-second single-run Christmas Edition GSAP timeline
- * (starts paused until the user clicks Start, no infinite loop on the rocket journey).
- * Ambient effects (rotating sunbeams, flickering Christmas lights, falling snow)
- * run continuously in the background so the start and North Pole landing stay alive.
+ * Creates a deterministic single-run 2026 Christmas Wrapped Sleigh journey:
+ *  - Act 1 (0.0s – 4.8s): Sunny day with Sun; bean astronaut walks to empty Christmas sleigh & hops in
+ *  - Act 2 (4.8s – 7.0s): Reindeers gallop & lift the sleigh into deep starry space
+ *  - Buffer (7.0s – 8.0s): 1 second after takeoff before January zooms in
+ *  - Act 3 (8.0s – 32.0s): 12-month Wrapped photo showcase (2.0s per month × 12 = 24.0s)
+ *    with directional speed-blur + speed-lines transitions & zoomed-in astronaut bean always visible
+ *  - Act 4 (32.0s – 38.5s): Snowy night landing under Full Moon beside 2-storey Gingerbread House &
+ *    Christmas trees; bean hops out, removes astronaut suit, and waves as Santa greets from the porch!
  */
 export function createRocketTimeline(
   svgRoot: SVGSVGElement,
@@ -39,7 +22,7 @@ export function createRocketTimeline(
 
   const ctx = gsap.context(() => {
     // -------------------------------------------------------------------------
-    // AMBIENT CONTINUOUS EFFECTS (Sunbeams, Flickering Lights, Falling Snow)
+    // AMBIENT CONTINUOUS EFFECTS (Sunbeams, Rudolph glow, Flickering Lights, Snow, Santa Wave)
     // -------------------------------------------------------------------------
     gsap.to('#sun-rays', {
       rotation: 360,
@@ -47,6 +30,16 @@ export function createRocketTimeline(
       duration: 28,
       repeat: -1,
       ease: 'none',
+    });
+
+    gsap.to('#rudolph-glow', {
+      scale: 1.35,
+      opacity: 0.65,
+      transformOrigin: '50% 50%',
+      duration: 0.55,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
     });
 
     // Flickering multicolored Christmas lights across 3 asynchronous groups
@@ -83,7 +76,17 @@ export function createRocketTimeline(
       stagger: { each: 0.09, from: 'random' },
     });
 
-    // Continuous falling snow animation (visible once #snow-layer fades in during Act 4)
+    // Friendly continuous wave for Santa Claus on the gingerbread house porch
+    gsap.to('#santa-arm-r', {
+      rotation: -22,
+      transformOrigin: '0% 100%',
+      duration: 0.38,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut',
+    });
+
+    // Continuous foreground falling snow animation
     const flakeEls = svgRoot.querySelectorAll<SVGCircleElement>('#snow-layer .snowflake');
     flakeEls.forEach((el) => {
       const drift = Number(el.dataset.drift ?? 30);
@@ -105,7 +108,7 @@ export function createRocketTimeline(
     });
 
     // -------------------------------------------------------------------------
-    // MASTER 24.0-SECOND SINGLE-RUN STORY TIMELINE (starts paused for Start button)
+    // MASTER SINGLE-RUN STORY TIMELINE (starts paused for Start button)
     // -------------------------------------------------------------------------
     master = gsap.timeline({
       paused: true,
@@ -119,7 +122,7 @@ export function createRocketTimeline(
       },
     });
 
-    // Helper: deterministic bouncy flat-vector walk cycle
+    // Helper: bouncy flat-vector walk cycle
     const addWalkCycle = (startTime: number, steps: number, stepDur = 0.27, settle = true) => {
       for (let i = 0; i < steps; i++) {
         const t = startTime + i * stepDur;
@@ -179,7 +182,7 @@ export function createRocketTimeline(
     };
 
     // =========================================================================
-    // INITIAL STATE (t = 0.0s) — Sunny Departure Day with Sun
+    // INITIAL STATE (t = 0.0s) — Sunny Departure Day with Sun & Waiting Sleigh
     // =========================================================================
     master.set('#sky-day', { opacity: 1 }, 0);
     master.set('#sky-twilight', { opacity: 0 }, 0);
@@ -192,181 +195,246 @@ export function createRocketTimeline(
     master.set('#launchpad-group', { x: 0, y: 0 }, 0);
     master.set('#north-pole-group', { x: 1420, y: 0, opacity: 0 }, 0);
     master.set('#snow-layer', { opacity: 0 }, 0);
+    master.set('#santa-claus', { opacity: 0, y: -32, scale: 0.85, transformOrigin: '50% 100%' }, 0);
+    master.set('#house-door', { scaleX: 1, transformOrigin: '100% 50%' }, 0);
 
-    master.set('#rocket-group', { x: 560, y: 410, rotation: 0, transformOrigin: '50% 50%' }, 0);
-    master.set('#rocket-body-rig', { x: 0, y: 0, scaleX: 1, scaleY: 1, transformOrigin: '50% 60%' }, 0);
-    master.set('#rocket-hatch', { x: 0, opacity: 1 }, 0);
-    master.set('#porthole-bean', { y: 22, opacity: 0 }, 0);
-    master.set('#rocket-flame', { opacity: 0, scaleY: 0.3, scaleX: 0.8, transformOrigin: '50% 0%' }, 0);
-    master.set('#smoke-puffs', { x: 560, y: 565, opacity: 0, scale: 0.4, transformOrigin: '50% 50%' }, 0);
+    master.set('#sleigh-group', { x: 560, y: 515, rotation: 0, scale: 1, transformOrigin: '50% 50%' }, 0);
+    master.set('#sleigh-rider', { opacity: 0, y: -6 }, 0);
+    master.set('#sleigh-magic-trail', { opacity: 0 }, 0);
+    master.set('.sleigh-shadow', { opacity: 0.45 }, 0);
 
-    master.set('#bean-character', { x: 120, y: 528, scale: 1, opacity: 1, transformOrigin: '50% 50%' }, 0);
+    master.set('#bean-character', { x: 115, y: 528, scale: 1, opacity: 1, transformOrigin: '50% 50%' }, 0);
     master.set('#char-rig', { y: 0, scaleX: 1, scaleY: 1, transformOrigin: '50% 100%' }, 0);
-    master.set('#char-shadow', { opacity: 0.7, scaleX: 1, transformOrigin: '50% 50%' }, 0);
+    master.set('#char-shadow', { opacity: 0.65, scaleX: 1, transformOrigin: '50% 50%' }, 0);
     master.set('#char-eyes', { scaleY: 1, transformOrigin: '50% 50%' }, 0);
+    master.set('#char-astronaut-suit', { opacity: 1, y: 0, scale: 1, transformOrigin: '50% 50%' }, 0);
+
+    // Wrapped showcase initial hidden state
+    master.set('#wrapped-showcase', { opacity: 0 }, 0);
+    master.set('#wrapped-bean-cam', { opacity: 0, scale: 0.5, transformOrigin: '50% 50%' }, 0);
+    master.set('#wrapped-bean-head', { rotation: 0, y: 12, transformOrigin: '50% 60%' }, 0);
+    master.set('#wrapped-speed-burst', { opacity: 0, x: 0 }, 0);
+    master.set('#wrapped-stage', { attr: { filter: 'none' } }, 0);
+    master.set('#wrapped-blur-node', { attr: { stdDeviation: '0 0' } }, 0);
+    master.set('.wrapped-card', { opacity: 0, x: 0, scale: 0.25, scaleX: 1, transformOrigin: '50% 50%' }, 0);
 
     // =========================================================================
-    // ACT 1: SUNNY DEPARTURE & BOARDING (0.0s – 5.0s)
+    // ACT 1: SUNNY DEPARTURE & BOARDING THE SLEIGH (0.0s – 4.8s)
     // =========================================================================
-    master.addLabel('act1-approach', 0);
-
-    for (let i = 0; i < 5; i++) {
-      master.to('#gantry-beacon', { opacity: 0.25, duration: 0.4 }, i * 0.9);
-      master.to('#gantry-beacon', { opacity: 1, duration: 0.4 }, i * 0.9 + 0.45);
-    }
-
-    // Character walks left -> right to the rocket hatch
-    master.to('#bean-character', { x: 470, duration: 2.97, ease: 'none' }, 0);
+    master.to('#bean-character', { x: 432, duration: 2.97, ease: 'none' }, 0);
     addWalkCycle(0, 11, 0.27);
 
-    // Cute blink mid-walk
     master.to('#char-eyes', { scaleY: 0.1, duration: 0.08 }, 1.45);
     master.to('#char-eyes', { scaleY: 1, duration: 0.08 }, 1.57);
 
-    // Excited wave & hatch opens (3.05s – 3.65s)
     master.to('#char-arm-r', { rotation: -26, duration: 0.16, transformOrigin: '0% 50%' }, 3.05);
     master.to('#char-arm-r', { rotation: 16, duration: 0.16, transformOrigin: '0% 50%' }, 3.21);
     master.to('#char-arm-r', { rotation: -20, duration: 0.16, transformOrigin: '0% 50%' }, 3.37);
-    master.to('#rocket-hatch', { x: 26, opacity: 0.2, duration: 0.4, ease: 'power2.out' }, 3.2);
 
-    // Hop inside the rocket hatch (3.65s – 4.35s)
+    // Hop into empty sleigh seat
     master.to('#char-rig', { scaleY: 0.84, scaleX: 1.14, duration: 0.14, ease: 'power1.in' }, 3.55);
     master.to('#char-shadow', { opacity: 0, duration: 0.22 }, 3.7);
-    master.to('#bean-character', { x: 546, duration: 0.58, ease: 'power1.inOut' }, 3.7);
-    master.to('#bean-character', { y: 446, duration: 0.3, ease: 'power2.out' }, 3.7);
-    master.to('#bean-character', { y: 468, scale: 0.38, opacity: 0, duration: 0.28, ease: 'power2.in' }, 4.0);
+    master.to('#bean-character', { x: 538, duration: 0.58, ease: 'power1.inOut' }, 3.7);
+    master.to('#bean-character', { y: 425, duration: 0.3, ease: 'power2.out' }, 3.7);
+    master.to('#bean-character', { y: 486, scale: 0.65, opacity: 0, duration: 0.28, ease: 'power2.in' }, 4.0);
 
-    // Hatch closes & bean pops up in porthole (4.35s – 4.95s)
-    master.to('#rocket-hatch', { x: 0, opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 4.35);
-    master.to('#porthole-bean', { y: 4, opacity: 1, duration: 0.4, ease: 'back.out(1.8)' }, 4.5);
+    master.to('#sleigh-rider', { opacity: 1, y: -22, duration: 0.36, ease: 'back.out(1.8)' }, 4.25);
 
     // =========================================================================
-    // ACT 2: IGNITION, LIFTOFF & HORIZONTAL PITCH-OVER (5.0s – 8.5s)
+    // ACT 2: MAGICAL REINDEER TAKEOFF INTO SPACE (4.8s – 7.0s)
     // =========================================================================
-    master.addLabel('act2-liftoff', 5.0);
-
-    for (let i = 0; i < 8; i++) {
-      master.to('#rocket-body-rig', { x: i % 2 === 0 ? -4 : 4, duration: 0.075, ease: 'none' }, 5.0 + i * 0.075);
+    // Reindeer galloping leg animation throughout flight (4.8s – 34.8s)
+    for (let t = 4.8; t < 34.7; t += 0.36) {
+      master.to('.reindeer-leg-f', { rotation: -34, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t);
+      master.to('.reindeer-leg-f', { rotation: 22, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t + 0.18);
+      master.to('.reindeer-leg-b', { rotation: 34, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t);
+      master.to('.reindeer-leg-b', { rotation: -22, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t + 0.18);
+      master.to('#reindeer-lead', { y: -6, duration: 0.18, ease: 'sine.out' }, t);
+      master.to('#reindeer-lead', { y: 4, duration: 0.18, ease: 'sine.in' }, t + 0.18);
+      master.to('#reindeer-back', { y: 0, duration: 0.18, ease: 'sine.out' }, t + 0.09);
+      master.to('#reindeer-back', { y: 8, duration: 0.18, ease: 'sine.in' }, t + 0.27);
     }
-    master.to('#rocket-body-rig', { x: 0, duration: 0.06 }, 5.6);
+    master.to(['.reindeer-leg-f', '.reindeer-leg-b'], { rotation: 0, duration: 0.25 }, 34.8);
+    master.to('#reindeer-lead', { y: 4, duration: 0.25 }, 34.8);
+    master.to('#reindeer-back', { y: 6, duration: 0.25 }, 34.8);
 
-    // Smoke puffs & flame ignition
-    master.to('#rocket-flame', { opacity: 1, scaleY: 1, scaleX: 1, duration: 0.42, ease: 'power2.out' }, 5.15);
-    master.to('#smoke-puffs', { opacity: 0.95, scale: 1.15, duration: 0.5, ease: 'power2.out' }, 5.2);
-    master.to('#smoke-puffs', { x: 180, y: 690, scale: 2.2, opacity: 0, duration: 1.5, ease: 'power1.in' }, 5.8);
-
-    // Liftoff & pitch 90deg horizontal left-to-right
-    master.to('#rocket-group', { y: 310, duration: 1.0, ease: 'power2.in' }, 5.6);
-    master.to('#rocket-group', { x: 340, y: 340, rotation: 90, duration: 1.9, ease: 'power2.inOut' }, 6.6);
-
-    // Sunny launchpad & Sun sweep off bottom-left
-    master.to('#launchpad-group', { x: -1450, y: 340, duration: 2.4, ease: 'power2.in' }, 5.8);
-
-    // Sky transitions: sunny day -> twilight -> deep space
-    master.to('#sky-twilight', { opacity: 1, duration: 1.4, ease: 'sine.inOut' }, 6.0);
-    master.to('#sky-space', { opacity: 1, duration: 1.7, ease: 'sine.inOut' }, 7.0);
-    master.to('#space-world', { opacity: 1, duration: 1.3, ease: 'sine.inOut' }, 7.4);
-
-    // =========================================================================
-    // ACT 3: DEEP SPACE HORIZONTAL FLIGHT (8.5s – 17.5s)
-    // =========================================================================
-    master.addLabel('act3-space', 8.5);
-
-    // Continuous pulsing exhaust flame throughout flight & landing burn (5.6s – 21.3s)
-    for (let t = 5.6; t < 21.2; t += 0.24) {
-      master.to('#flame-outer', { scaleY: 1.18, scaleX: 0.92, transformOrigin: '50% 0%', duration: 0.12, ease: 'sine.inOut' }, t);
-      master.to('#flame-outer', { scaleY: 0.88, scaleX: 1.06, transformOrigin: '50% 0%', duration: 0.12, ease: 'sine.inOut' }, t + 0.12);
-      master.to('#flame-mid', { scaleY: 1.24, transformOrigin: '50% 0%', duration: 0.12, ease: 'sine.inOut' }, t);
-      master.to('#flame-mid', { scaleY: 0.84, transformOrigin: '50% 0%', duration: 0.12, ease: 'sine.inOut' }, t + 0.12);
+    // Sparkling stardust trail
+    master.to('.sleigh-shadow', { opacity: 0, duration: 0.35 }, 4.85);
+    master.to('#sleigh-magic-trail', { opacity: 1, duration: 0.5, ease: 'power2.out' }, 4.9);
+    for (let t = 5.0; t < 34.5; t += 0.34) {
+      master.to('.magic-spark', { opacity: 0.25, scale: 0.6, transformOrigin: '50% 50%', duration: 0.17, stagger: 0.03 }, t);
+      master.to('.magic-spark', { opacity: 1, scale: 1.2, transformOrigin: '50% 50%', duration: 0.17, stagger: 0.03 }, t + 0.17);
     }
 
-    // Horizontal left -> right cruise through deep space
-    master.to('#rocket-group', { x: 520, duration: 4.0, ease: 'sine.inOut' }, 8.5);
-    master.to('#rocket-group', { x: 650, duration: 2.2, ease: 'power2.out' }, 12.5);
-    master.to('#rocket-group', { x: 740, duration: 2.8, ease: 'sine.inOut' }, 14.7);
+    // Climb into space (4.8s -> 7.0s)
+    master.to('#sleigh-group', { x: 420, y: 335, rotation: -14, duration: 1.3, ease: 'power2.inOut' }, 4.8);
+    master.to('#sleigh-group', { x: 460, y: 350, rotation: 0, duration: 0.9, ease: 'power2.inOut' }, 6.1);
+    master.to('#launchpad-group', { x: -1450, y: 340, duration: 2.1, ease: 'power2.in' }, 5.0);
 
-    // Gentle floating vertical sine bob
-    const bobPoints = [312, 366, 322, 360, 326];
-    bobPoints.forEach((yVal, idx) => {
-      master.to('#rocket-group', { y: yVal, duration: 1.75, ease: 'sine.inOut' }, 8.5 + idx * 1.75);
-    });
+    master.to('#sky-twilight', { opacity: 1, duration: 1.1, ease: 'sine.inOut' }, 5.3);
+    master.to('#sky-space', { opacity: 1, duration: 1.3, ease: 'sine.inOut' }, 6.0);
+    master.to('#space-world', { opacity: 1, duration: 1.0, ease: 'sine.inOut' }, 6.3);
 
-    // Multi-layer parallax space scrolling right -> left
-    master.to('#stars-far', { x: -900, duration: 10.6, ease: 'none' }, 7.6);
-    master.to('#planets-mid', { x: -3350, duration: 10.6, ease: 'none' }, 7.6);
-    master.to('#streaks-near', { x: -3900, duration: 10.6, ease: 'none' }, 7.6);
+    // Continuous deep-space parallax scroll across the entire space travel + Wrapped showcase
+    master.to('#stars-far', { x: -1100, duration: 25.8, ease: 'none' }, 6.5);
+    master.to('#planets-mid', { x: -3550, duration: 25.8, ease: 'none' }, 6.5);
+    master.to('#streaks-near', { x: -4200, duration: 25.8, ease: 'none' }, 6.5);
 
     master.to(
       '.twinkle-star',
-      { opacity: 0.35, duration: 0.6, stagger: { each: 0.07, repeat: 12, yoyo: true } },
-      7.8
+      { opacity: 0.35, duration: 0.6, stagger: { each: 0.07, repeat: 34, yoyo: true } },
+      6.6
     );
 
     // =========================================================================
-    // ACT 4: SNOWY NIGHT DESCENT & NORTH POLE LANDING (17.5s – 24.0s)
+    // ACT 3: 12-MONTH WRAPPED PHOTO SHOWCASE (8.0s – 32.0s = 12 × 2.0s)
+    // Appears 1.0 second after takeoff into space (7.0s -> 8.0s)!
     // =========================================================================
-    master.addLabel('act4-landing', 17.5);
+    const SHOWCASE_START = 8.0;
+    const MONTH_DURATION = 2.0;
 
-    // Transition from deep space into Snowy Winter Night with glowing Full Moon
-    master.to('#space-world', { opacity: 0, duration: 1.2, ease: 'sine.inOut' }, 17.5);
-    master.to('#sky-winter-night', { opacity: 1, duration: 1.5, ease: 'sine.inOut' }, 17.5);
-    master.to('#snow-layer', { opacity: 1, duration: 1.4, ease: 'sine.inOut' }, 18.0);
-
-    // North Pole snowy landscape, Christmas trees & landing pad glide in from the right!
-    master.set('#north-pole-group', { x: 1420, opacity: 1 }, 17.8);
-    master.to('#north-pole-group', { x: 0, duration: 2.3, ease: 'power3.out' }, 17.85);
-
-    // Rocket glides toward North Pole pad (x=920), pitches back upright (90deg -> 0deg), retro-burns down!
+    // Show Wrapped layer & zoomed-in astronaut bean cam at bottom-left,
+    // while moving the full sleigh slightly up-left so both sleigh & zoomed bean are visible!
+    master.to('#wrapped-showcase', { opacity: 1, duration: 0.35, ease: 'power2.out' }, SHOWCASE_START);
     master.to(
-      '#rocket-group',
-      { x: 920, y: 215, rotation: 0, duration: 1.85, ease: 'power2.inOut' },
-      18.1
+      '#wrapped-bean-cam',
+      { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' },
+      SHOWCASE_START
     );
     master.to(
-      '#rocket-group',
-      { y: 410, duration: 1.4, ease: 'power2.out' },
-      19.95
+      '#sleigh-group',
+      { x: 185, y: 245, scale: 0.62, duration: 0.7, ease: 'power2.inOut' },
+      SHOWCASE_START
     );
 
-    // Soft snow-dust puff cloud on touchdown at pad (x=920, y=565)
-    master.set('#smoke-puffs', { x: 920, y: 565, scale: 0.35, opacity: 0 }, 20.6);
-    master.to('#smoke-puffs', { opacity: 0.85, scale: 1.15, duration: 0.45, ease: 'power2.out' }, 20.85);
-    master.to('#smoke-puffs', { scale: 1.85, opacity: 0, duration: 0.9, ease: 'power1.out' }, 21.3);
+    // Gentle living bob on the zoomed-in astronaut bean head during the 24s showcase
+    for (let t = SHOWCASE_START; t < SHOWCASE_START + 23.6; t += 1.0) {
+      master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t);
+      master.to('#wrapped-bean-head', { y: 14, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
+    }
 
-    // Gentle touchdown squash & engine cut-off
-    master.to('#rocket-body-rig', { scaleY: 0.94, scaleX: 1.05, duration: 0.14, ease: 'power2.out' }, 21.32);
-    master.to('#rocket-body-rig', { scaleY: 1, scaleX: 1, duration: 0.22, ease: 'back.out(2)' }, 21.46);
-    master.to('#rocket-flame', { opacity: 0, scaleY: 0.25, duration: 0.35, ease: 'power2.in' }, 21.25);
+    // Iterate all 12 months (January .. December), 2.0s each
+    WRAPPED_MONTHS.forEach((m, i) => {
+      const startT = SHOWCASE_START + i * MONTH_DURATION;
+      const cardSel = `#wrapped-card-${i}`;
+      const dotSel = `#wrapped-dot-${i}`;
 
-    // Hatch slides open, bean exits porthole & hops out onto the North Pole snow!
-    master.to('#porthole-bean', { y: 22, opacity: 0, duration: 0.28, ease: 'power2.in' }, 21.55);
-    master.to('#rocket-hatch', { x: 26, opacity: 0.2, duration: 0.35, ease: 'power2.out' }, 21.65);
+      // Highlight current month in the 12-segment Wrapped progress bar
+      master.to(dotSel, { fill: m.accent, opacity: 1, duration: 0.25 }, startT);
 
-    master.set('#bean-character', { x: 902, y: 468, scale: 0.38, opacity: 0 }, 21.85);
-    master.set('#char-rig', { y: 0, scaleX: 1, scaleY: 1 }, 21.85);
-    master.to('#bean-character', { x: 808, scale: 1, opacity: 1, duration: 0.58, ease: 'power1.out' }, 21.9);
-    master.to('#bean-character', { y: 438, duration: 0.26, ease: 'power2.out' }, 21.9);
-    master.to('#bean-character', { y: 528, duration: 0.32, ease: 'bounce.out' }, 22.16);
-    master.to('#char-shadow', { opacity: 0.55, scaleX: 1, duration: 0.25 }, 22.2);
+      if (i === 0) {
+        // JANUARY: Zoom smoothly into the first photo 1s after takeoff!
+        master.set(cardSel, { x: 0, scale: 0.22, scaleX: 1, opacity: 0 }, startT);
+        master.to(
+          cardSel,
+          { scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' },
+          startT
+        );
+        // Subtle Ken Burns float during hold
+        master.to(cardSel, { scale: 1.03, duration: 1.2, ease: 'sine.inOut' }, startT + 0.65);
+      } else {
+        const prevCardSel = `#wrapped-card-${i - 1}`;
 
-    // Close hatch behind them
-    master.to('#rocket-hatch', { x: 0, opacity: 1, duration: 0.35, ease: 'power2.inOut' }, 22.4);
+        // SPEED BLUR MOTION + SPEED LINES WARP TRANSITION between months!
+        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.95 }, startT - 0.08);
+        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.42, ease: 'power2.in' }, startT - 0.06);
 
-    // Happy couple steps toward the Christmas tree & festive two-arm celebration wave!
-    master.to('#bean-character', { x: 752, duration: 0.54, ease: 'none' }, 22.52);
-    addWalkCycle(22.52, 2, 0.27);
+        // Directional horizontal SVG motion blur spikes & clears on snap-in (filter active only during transition for 60 FPS!)
+        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.08);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '28 0' }, duration: 0.14, ease: 'power2.in' }, startT - 0.08);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.2, ease: 'power2.out' }, startT + 0.18);
+        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.39);
 
-    // Joyful holiday wave under the Full Moon & falling snow
-    master.to('#char-arm-l', { rotation: 24, duration: 0.2, transformOrigin: '100% 50%' }, 23.15);
-    master.to('#char-arm-r', { rotation: -24, duration: 0.2, transformOrigin: '0% 50%' }, 23.15);
-    master.to('#char-rig', { y: -14, duration: 0.22, ease: 'power2.out' }, 23.2);
-    master.to('#char-rig', { y: 0, duration: 0.24, ease: 'bounce.out' }, 23.42);
-    master.to('#char-arm-l', { rotation: -12, duration: 0.2, transformOrigin: '100% 50%' }, 23.45);
-    master.to('#char-arm-r', { rotation: 14, duration: 0.2, transformOrigin: '0% 50%' }, 23.45);
-    master.to('#char-arm-l', { rotation: 20, duration: 0.2, transformOrigin: '100% 50%' }, 23.68);
-    master.to('#char-arm-r', { rotation: -20, duration: 0.2, transformOrigin: '0% 50%' }, 23.68);
+        // Previous month whooshes out to the left with horizontal stretch
+        master.to(
+          prevCardSel,
+          { x: -960, scaleX: 1.28, opacity: 0, duration: 0.28, ease: 'power2.in' },
+          startT - 0.06
+        );
 
-    // Lock master timeline to exact 24.000s
+        // Next month streaks in from the right and snaps crisp into center!
+        master.set(cardSel, { x: 960, scale: 1, scaleX: 1.28, opacity: 0 }, startT - 0.02);
+        master.to(
+          cardSel,
+          { x: 0, scaleX: 1, opacity: 1, duration: 0.34, ease: 'power3.out' },
+          startT + 0.04
+        );
+        // Subtle gentle float during the 2-second showcase
+        master.to(cardSel, { scale: 1.03, duration: 1.45, ease: 'sine.inOut' }, startT + 0.42);
+
+        // Cute speed-lean reaction on the zoomed-in astronaut bean head!
+        master.to('#wrapped-bean-head', { rotation: -12, duration: 0.14, ease: 'power2.out' }, startT);
+        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.28, ease: 'back.out(2)' }, startT + 0.14);
+      }
+    });
+
+    // Exit Wrapped Showcase right after December's 2 seconds (t = 32.0s)
+    const SHOWCASE_END = SHOWCASE_START + WRAPPED_MONTHS.length * MONTH_DURATION; // 32.0s
+    master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
+    master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);
+    master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.18 }, SHOWCASE_END + 0.2);
+    master.set('#wrapped-stage', { attr: { filter: 'none' } }, SHOWCASE_END + 0.39);
+    master.to(`#wrapped-card-${WRAPPED_MONTHS.length - 1}`, { x: -980, scaleX: 1.25, opacity: 0, duration: 0.32, ease: 'power2.in' }, SHOWCASE_END - 0.04);
+    master.to('#wrapped-bean-cam', { opacity: 0, scale: 0.5, duration: 0.38, ease: 'power2.in' }, SHOWCASE_END);
+    master.to('#wrapped-showcase', { opacity: 0, duration: 0.4 }, SHOWCASE_END + 0.15);
+
+    // Return full sleigh to normal scale ready for North Pole descent
+    master.to('#sleigh-group', { x: 560, y: 310, scale: 1, duration: 0.9, ease: 'power2.inOut' }, SHOWCASE_END);
+
+    // =========================================================================
+    // ACT 4: SNOWY NORTH POLE LANDING, SUIT REMOVAL & SANTA'S GREETING (32.0s – 38.5s)
+    // =========================================================================
+    const LANDING_START = SHOWCASE_END; // 32.0s
+
+    master.to('#space-world', { opacity: 0, duration: 1.2, ease: 'sine.inOut' }, LANDING_START);
+    master.to('#sky-winter-night', { opacity: 1, duration: 1.5, ease: 'sine.inOut' }, LANDING_START);
+    master.to('#snow-layer', { opacity: 1, duration: 1.4, ease: 'sine.inOut' }, LANDING_START + 0.4);
+
+    // North Pole snowy village (2-storey Gingerbread House + Christmas trees) glides in from right
+    master.set('#north-pole-group', { x: 1420, opacity: 1 }, LANDING_START + 0.3);
+    master.to('#north-pole-group', { x: 0, duration: 2.3, ease: 'power3.out' }, LANDING_START + 0.35);
+
+    // Sleigh & reindeers glide gently downward onto the snow clearing on the right (x=860, y=515)
+    master.to('#sleigh-group', { x: 830, y: 410, rotation: 8, duration: 1.4, ease: 'power1.inOut' }, LANDING_START + 0.5);
+    master.to('#sleigh-group', { x: 860, y: 515, rotation: 0, duration: 1.35, ease: 'power2.out' }, LANDING_START + 1.9);
+    master.to('#sleigh-magic-trail', { opacity: 0, duration: 0.55, ease: 'power2.out' }, LANDING_START + 2.8);
+    master.to('.sleigh-shadow', { opacity: 0.35, duration: 0.4 }, LANDING_START + 3.0);
+
+    // Bean astronaut hops out of the landed sleigh onto the snow
+    master.to('#sleigh-rider', { opacity: 0, y: -6, duration: 0.2 }, LANDING_START + 3.35);
+    master.set('#bean-character', { x: 836, y: 486, scale: 0.72, opacity: 0 }, LANDING_START + 3.35);
+    master.set('#char-rig', { y: 0, scaleX: 1, scaleY: 1 }, LANDING_START + 3.35);
+    master.to('#bean-character', { x: 745, scale: 1, opacity: 1, duration: 0.55, ease: 'power1.out' }, LANDING_START + 3.4);
+    master.to('#bean-character', { y: 446, duration: 0.25, ease: 'power2.out' }, LANDING_START + 3.4);
+    master.to('#bean-character', { y: 528, duration: 0.3, ease: 'bounce.out' }, LANDING_START + 3.65);
+    master.to('#char-shadow', { opacity: 0.55, scaleX: 1, duration: 0.25 }, LANDING_START + 3.7);
+
+    // Bean walks happily over toward the 2-storey Gingerbread House
+    master.to('#bean-character', { x: 482, duration: 1.08, ease: 'none' }, LANDING_START + 4.05);
+    addWalkCycle(LANDING_START + 4.05, 4, 0.27);
+
+    // Once landed at North Pole: REMOVE the astronaut suit smoothly!
+    master.to(
+      '#char-astronaut-suit',
+      { y: -24, scale: 1.15, opacity: 0, duration: 0.42, ease: 'power2.out' },
+      LANDING_START + 4.45
+    );
+
+    // Gingerbread house door swings open & Santa Claus steps out on the porch waving and greeting!
+    master.to('#house-door', { scaleX: 0.15, duration: 0.42, ease: 'power2.inOut' }, LANDING_START + 4.15);
+    master.to('#santa-claus', { opacity: 1, y: -28, scale: 1, duration: 0.5, ease: 'back.out(1.7)' }, LANDING_START + 4.45);
+
+    // Suit-free bean waves joyfully back at Santa Claus!
+    master.to('#char-arm-l', { rotation: 24, duration: 0.2, transformOrigin: '100% 50%' }, LANDING_START + 5.3);
+    master.to('#char-arm-r', { rotation: -24, duration: 0.2, transformOrigin: '0% 50%' }, LANDING_START + 5.3);
+    master.to('#char-rig', { y: -14, duration: 0.22, ease: 'power2.out' }, LANDING_START + 5.35);
+    master.to('#char-rig', { y: 0, duration: 0.24, ease: 'bounce.out' }, LANDING_START + 5.57);
+    master.to('#char-arm-l', { rotation: -12, duration: 0.2, transformOrigin: '100% 50%' }, LANDING_START + 5.65);
+    master.to('#char-arm-r', { rotation: 14, duration: 0.2, transformOrigin: '0% 50%' }, LANDING_START + 5.65);
+    master.to('#char-arm-l', { rotation: 22, duration: 0.2, transformOrigin: '100% 50%' }, LANDING_START + 5.95);
+    master.to('#char-arm-r', { rotation: -22, duration: 0.2, transformOrigin: '0% 50%' }, LANDING_START + 5.95);
+
+    // Lock master timeline to exact TOTAL_DURATION (38.5s)
     master.to({}, { duration: 0.001 }, TOTAL_DURATION - 0.001);
   }, svgRoot);
 
