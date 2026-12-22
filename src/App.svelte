@@ -5,13 +5,14 @@
 
   let timeline: gsap.core.Timeline | undefined = $state();
   let currentTime = $state(0);
-  let isPlaying = $state(true);
+  let hasStarted = $state(false);
+  let hasFinished = $state(false);
+  let isPlaying = $state(false);
   let speed = $state(1);
   let cleanMode = $state(false);
 
   function handleTimelineReady(tl: gsap.core.Timeline) {
     timeline = tl;
-    // Expose debug hook for automated verification & inspection
     (window as unknown as { __rocketTimeline?: gsap.core.Timeline }).__rocketTimeline = tl;
   }
 
@@ -19,8 +20,25 @@
     currentTime = time;
   }
 
+  function handleComplete() {
+    isPlaying = false;
+    hasFinished = true;
+  }
+
+  function handleStart() {
+    if (!timeline) return;
+    hasStarted = true;
+    hasFinished = false;
+    isPlaying = true;
+    timeline.play(0);
+  }
+
   function handleTogglePlay() {
     if (!timeline) return;
+    if (!hasStarted || hasFinished) {
+      handleStart();
+      return;
+    }
     if (isPlaying) {
       timeline.pause();
       isPlaying = false;
@@ -32,12 +50,16 @@
 
   function handleRestart() {
     if (!timeline) return;
-    timeline.restart();
+    hasStarted = true;
+    hasFinished = false;
     isPlaying = true;
+    timeline.restart();
   }
 
   function handleSeek(time: number) {
     if (!timeline) return;
+    hasStarted = true;
+    hasFinished = time >= 24;
     timeline.time(time);
     currentTime = time;
   }
@@ -56,14 +78,19 @@
 <main class={['page', { clean: cleanMode }]}>
   {#if !cleanMode}
     <header class="header">
-      <h1>Space Bean — 24s Infinite Rocket Loop</h1>
-      <p>Flat-vector SVG animation powered by Svelte 5 &amp; GSAP</p>
+      <h1>Space Bean — Christmas Edition</h1>
+      <p>Sunny liftoff to snowy North Pole landing · 24s SVG animation (Svelte 5 &amp; GSAP)</p>
     </header>
   {/if}
 
   <AnimationStage
+    {hasStarted}
+    {hasFinished}
+    onStart={handleStart}
+    onReplay={handleRestart}
     onTimelineReady={handleTimelineReady}
     onTimeUpdate={handleTimeUpdate}
+    onComplete={handleComplete}
   />
 
   <PlaybackControls
@@ -83,12 +110,12 @@
   .page {
     min-height: 100vh;
     width: 100%;
-    padding: 24px 20px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
+    gap: 14px;
   }
 
   .page.clean {

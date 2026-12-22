@@ -1,6 +1,6 @@
 <script lang="ts">
-  // Flat-vector bean character inspired by the reference illustration:
-  // solid vibrant fill, zero strokes on body, stick limbs, oval eyes, D-smile, bubble visor.
+  // Flat-vector bean character (Christmas Edition) inspired by the reference illustration:
+  // solid vibrant fill, zero strokes on body, stick limbs, oval eyes, D-smile, bubble visor + cute Santa hat.
 </script>
 
 <g id="bean-character" transform="translate(120, 528)">
@@ -46,11 +46,6 @@
 
     <!-- Bean/egg body -->
     <g id="char-body">
-      <!-- Cute little coral hair tuft / antenna peek inside helmet -->
-      <path
-        d="M -6 -44 Q -2 -58 4 -47 Q 10 -57 12 -43 Z"
-        fill="#EB5E3C"
-      />
       <!-- Main egg-shaped silhouette -->
       <path
         d="M 0 -46 C 23 -46, 31 -22, 31 2 C 31 24, 18 32, 0 32 C -18 32, -31 24, -31 2 C -31 -22, -23 -46, 0 -46 Z"
@@ -65,8 +60,8 @@
       <!-- Soft belly highlight -->
       <ellipse cx="10" cy="4" rx="11" ry="16" fill="#54BDF2" opacity="0.28" />
 
-      <!-- Cute astronaut suit belt stripe -->
-      <rect x="-29" y="10" width="58" height="7" rx="3.5" fill="#F7F5EE" />
+      <!-- Festive cozy red scarf & gold buckle belt -->
+      <rect x="-29" y="10" width="58" height="7" rx="3.5" fill="#D9383A" />
       <rect x="-7" y="9" width="14" height="9" rx="3" fill="#F7C143" />
 
       <!-- Face group (slightly offset right since walking left-to-right) -->
@@ -95,7 +90,7 @@
       <g id="char-helmet">
         <!-- Helmet collar ring -->
         <rect x="-28" y="-2" width="56" height="6" rx="3" fill="#F7F5EE" />
-        <rect x="-25" y="1" width="50" height="3" rx="1.5" fill="#EB5E3C" />
+        <rect x="-25" y="1" width="50" height="3" rx="1.5" fill="#D9383A" />
         <!-- Translucent glass dome -->
         <circle cx="0" cy="-22" r="35" fill="#B8ECFF" opacity="0.24" />
         <circle
@@ -117,6 +112,16 @@
           opacity="0.82"
         />
         <circle cx="-25" cy="-27" r="2.2" fill="#FFFFFF" opacity="0.82" />
+
+        <!-- Festive flat-vector Santa hat perched on top of the helmet -->
+        <g transform="translate(0, -54) rotate(-8)">
+          <path
+            d="M -22 4 C -16 -22, 6 -28, 26 -10 C 16 -12, 8 -8, 16 4 Z"
+            fill="#D9383A"
+          />
+          <rect x="-24" y="0" width="46" height="10" rx="5" fill="#FFFFFF" />
+          <circle cx="27" cy="-9" r="6.5" fill="#FFFFFF" />
+        </g>
       </g>
     </g>
 
