@@ -1,6 +1,13 @@
 <script lang="ts">
   import GingerbreadHouse from './GingerbreadHouse.svelte';
 
+  interface Props {
+    canEnterHouse?: boolean;
+    onEnterHouse?: () => void;
+  }
+
+  let { canEnterHouse = false, onEnterHouse }: Props = $props();
+
   // Christmas Edition layered flat-vector environment:
   // 1. Sunny departure sky with radiant Sun & grassy meadow
   // 2. Twilight & Deep Space parallax stars, planets, alien cameo, speed streaks
@@ -304,7 +311,43 @@
   </g>
 
   <!-- 2-Storey Gingerbread House with cream roof, Christmas lights & waving Santa Claus! -->
-  <GingerbreadHouse />
+  <GingerbreadHouse {canEnterHouse} {onEnterHouse} />
+
+  <!-- Festive "MERRY CHRISTMAS" greeting glowing in the North Pole winter sky -->
+  <g id="merry-christmas-banner" transform="translate(640, 108)" opacity="0">
+    <!-- Subtle warm sky glow behind text -->
+    <ellipse cx="0" cy="-6" rx="285" ry="44" fill="#FFD166" opacity="0.14" />
+    <text
+      x="0"
+      y="4"
+      text-anchor="middle"
+      fill="#141834"
+      font-size="52"
+      font-weight="900"
+      letter-spacing="5"
+      opacity="0.45"
+      transform="translate(0, 4)"
+    >
+      MERRY CHRISTMAS
+    </text>
+    <text
+      x="0"
+      y="4"
+      text-anchor="middle"
+      fill="#FFF6CC"
+      stroke="#D9383A"
+      stroke-width="2.5"
+      paint-order="stroke"
+      font-size="52"
+      font-weight="900"
+      letter-spacing="5"
+    >
+      MERRY CHRISTMAS
+    </text>
+    <!-- Little twinkling gold stars flanking the greeting -->
+    <path d="M -292 -12 L -288 -2 L -278 1 L -288 4 L -292 14 L -296 4 L -306 1 L -296 -2 Z" fill="#FFD166" />
+    <path d="M 292 -12 L 296 -2 L 306 1 L 296 4 L 292 14 L 288 4 L 278 1 L 288 -2 Z" fill="#FFD166" />
+  </g>
 
   <!-- Hero Big Christmas Tree between Gingerbread House & Sleigh landing area -->
   <g transform="translate(595, 568)">

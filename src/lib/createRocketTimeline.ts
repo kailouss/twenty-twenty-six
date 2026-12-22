@@ -209,6 +209,7 @@ export function createRocketTimeline(
     master.set('#north-pole-group', { x: 1420, y: 0, opacity: 0 }, 0);
     master.set('#snow-layer', { opacity: 0 }, 0);
     master.set('#santa-claus', { opacity: 0, y: -32, scale: 0.85, transformOrigin: '50% 100%' }, 0);
+    master.set('#merry-christmas-banner', { opacity: 0, scale: 0.8, y: 124, transformOrigin: '50% 50%' }, 0);
     master.set('#house-door', { scaleX: 1, transformOrigin: '100% 50%' }, 0);
 
     master.set('#sleigh-group', { x: 560, y: 515, rotation: 0, scale: 1, transformOrigin: '50% 50%' }, 0);
@@ -491,9 +492,14 @@ export function createRocketTimeline(
       LANDING_START + 4.45
     );
 
-    // Gingerbread house door swings open & Santa Claus steps out on the porch waving and greeting!
+    // Gingerbread house door swings open, Santa waves, & "MERRY CHRISTMAS" blooms in the North Pole sky!
     master.to('#house-door', { scaleX: 0.15, duration: 0.42, ease: 'power2.inOut' }, LANDING_START + 4.15);
     master.to('#santa-claus', { opacity: 1, y: -28, scale: 1, duration: 0.5, ease: 'back.out(1.7)' }, LANDING_START + 4.45);
+    master.to(
+      '#merry-christmas-banner',
+      { opacity: 1, scale: 1, y: 108, duration: 0.85, ease: 'back.out(1.5)' },
+      LANDING_START + 4.35
+    );
 
     // Suit-free bean waves joyfully back at Santa Claus!
     master.to('#char-arm-l', { rotation: 24, duration: 0.2, transformOrigin: '100% 50%' }, LANDING_START + 5.3);

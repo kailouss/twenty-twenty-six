@@ -13,6 +13,7 @@
     hasFinished: boolean;
     onStart: () => void;
     onReplay: () => void;
+    onEnterHouse: () => void;
     onTimelineReady?: (tl: gsap.core.Timeline) => void;
     onComplete?: () => void;
   }
@@ -22,6 +23,7 @@
     hasFinished,
     onStart,
     onReplay,
+    onEnterHouse,
     onTimelineReady,
     onComplete,
   }: Props = $props();
@@ -54,7 +56,7 @@
     role="img"
     aria-label="Christmas animation of a bean astronaut boarding a reindeer sleigh on a sunny day, flying through space, and landing at a snowy 2-storey gingerbread house where Santa waves hello"
   >
-    <SpaceEnvironment />
+    <SpaceEnvironment canEnterHouse={hasFinished} {onEnterHouse} />
     <ChristmasSleigh />
     <BeanCharacter />
     <WrappedShowcase />

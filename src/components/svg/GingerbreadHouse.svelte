@@ -4,8 +4,15 @@
   // - Flickering multicolored Christmas lights along both rooflines
   // - 2nd storey: large arched-top paned window (left) + square paned window (right)
   // - Porch roof with cream frosting & 3 white icing porch columns
-  // - 1st storey: wide left paned window + right-side front door
+  // - 1st storey: wide left paned window + right-side clickable front door
   // - Santa Claus waving and greeting from the porch after landing!
+
+  interface Props {
+    canEnterHouse?: boolean;
+    onEnterHouse?: () => void;
+  }
+
+  let { canEnterHouse = false, onEnterHouse }: Props = $props();
 
   const gableLights = [
     { x: -124, y: -230, color: '#FF4D6D', group: 1 },
@@ -244,4 +251,52 @@
       <circle cx="21" cy="-7" r="5" fill="#FFFFFF" />
     </g>
   </g>
+
+  <!-- Clickable Door Hitbox & Interactive Prompt (active once landed at North Pole!) -->
+  {#if canEnterHouse}
+    <g
+      id="house-door-trigger"
+      transform="translate(72, -62)"
+      role="button"
+      tabindex="0"
+      aria-label="Enter the gingerbread house"
+      style="cursor: pointer;"
+      onclick={() => onEnterHouse?.()}
+      onkeydown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onEnterHouse?.();
+        }
+      }}
+    >
+      <!-- Subtle warm glowing doorway highlight -->
+      <rect
+        x="-30"
+        y="-48"
+        width="60"
+        height="94"
+        rx="8"
+        fill="#FFD166"
+        opacity="0.16"
+        stroke="#FFD166"
+        stroke-width="3"
+        stroke-dasharray="6 4"
+      />
+      <!-- Floating friendly prompt pill above the doorway -->
+      <g transform="translate(0, -68)">
+        <rect x="-56" y="-15" width="112" height="28" rx="14" fill="#D9383A" stroke="#FFFFFF" stroke-width="2" />
+        <text
+          x="0"
+          y="4"
+          text-anchor="middle"
+          fill="#FFFFFF"
+          font-size="12"
+          font-weight="800"
+          letter-spacing="0.4"
+        >
+          Click Door ↗
+        </text>
+      </g>
+    </g>
+  {/if}
 </g>
