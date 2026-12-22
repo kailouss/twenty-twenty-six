@@ -107,6 +107,19 @@ export function createRocketTimeline(
       );
     });
 
+    // Continuous ambient horizontal speed lines during Wrapped showcase
+    gsap.fromTo(
+      '.ambient-speed-line',
+      { x: 260 },
+      {
+        x: -1460,
+        duration: 1.4,
+        repeat: -1,
+        ease: 'none',
+        stagger: { each: 0.16, repeat: -1 },
+      }
+    );
+
     // -------------------------------------------------------------------------
     // MASTER SINGLE-RUN STORY TIMELINE (starts paused for Start button)
     // -------------------------------------------------------------------------
@@ -209,12 +222,15 @@ export function createRocketTimeline(
     master.set('#char-eyes', { scaleY: 1, transformOrigin: '50% 50%' }, 0);
     master.set('#char-astronaut-suit', { opacity: 1, y: 0, scale: 1, transformOrigin: '50% 50%' }, 0);
 
-    // Wrapped showcase initial hidden state
+    // Wrapped showcase initial hidden state (Frame B layout: Photo upper-left, Head bottom-right)
     master.set('#wrapped-showcase', { opacity: 0 }, 0);
-    master.set('#wrapped-bean-cam', { opacity: 0, scale: 0.5, transformOrigin: '50% 50%' }, 0);
-    master.set('#wrapped-bean-head', { rotation: 0, y: 12, transformOrigin: '50% 60%' }, 0);
+    master.set('#wrapped-stage', { x: 410, y: 282, attr: { filter: 'none' } }, 0);
+    master.set('#wrapped-bean-cam', { x: 1040, y: 860, opacity: 0, scale: 1, transformOrigin: '50% 100%' }, 0);
+    master.set('#wrapped-bean-head', { rotation: 0, y: 0, transformOrigin: '50% 60%' }, 0);
+    master.set('#fx-head-explode', { opacity: 0, scale: 0.2, transformOrigin: '50% 100%' }, 0);
+    master.set('.face-reaction', { opacity: 0, scale: 0.75, transformOrigin: '50% 50%' }, 0);
+    master.set('#face-big-smile', { opacity: 1, scale: 1 }, 0);
     master.set('#wrapped-speed-burst', { opacity: 0, x: 0 }, 0);
-    master.set('#wrapped-stage', { attr: { filter: 'none' } }, 0);
     master.set('#wrapped-blur-node', { attr: { stdDeviation: '0 0' } }, 0);
     master.set('.wrapped-card', { opacity: 0, x: 0, scale: 0.25, scaleX: 1, transformOrigin: '50% 50%' }, 0);
 
@@ -288,52 +304,61 @@ export function createRocketTimeline(
 
     // =========================================================================
     // ACT 3: 12-MONTH WRAPPED PHOTO SHOWCASE (8.0s – 32.0s = 12 × 2.0s)
-    // Appears 1.0 second after takeoff into space (7.0s -> 8.0s)!
+    // Storyboard:
+    //  - Frame B (Jan): Photo UPPER-LEFT (x=410), Zoomed-in Head BOTTOM-RIGHT (x=1040)
+    //  - Transitions: Head moves progressively RIGHT -> LEFT (1040 -> 220),
+    //                 Photo glides UPPER-LEFT -> UPPER-RIGHT (410 -> 860),
+    //                 with speed-blur + speed-lines + unique expressive face reaction per month!
+    //  - Last Frame (Dec): Photo UPPER-RIGHT (x=860), Zoomed-in Head BOTTOM-LEFT (x=220)
     // =========================================================================
     const SHOWCASE_START = 8.0;
     const MONTH_DURATION = 2.0;
 
-    // Show Wrapped layer & zoomed-in astronaut bean cam at bottom-left,
-    // while moving the full sleigh slightly up-left so both sleigh & zoomed bean are visible!
+    // Fade full sleigh out cleanly as we zoom into the Frame B showcase view
+    master.to('#sleigh-group', { opacity: 0, scale: 1.18, duration: 0.45, ease: 'power2.in' }, SHOWCASE_START - 0.15);
     master.to('#wrapped-showcase', { opacity: 1, duration: 0.35, ease: 'power2.out' }, SHOWCASE_START);
+    // Big zoomed-in astronaut bean head rises up cleanly from bottom-right edge!
     master.to(
       '#wrapped-bean-cam',
-      { opacity: 1, scale: 1, duration: 0.55, ease: 'back.out(1.6)' },
-      SHOWCASE_START
-    );
-    master.to(
-      '#sleigh-group',
-      { x: 185, y: 245, scale: 0.62, duration: 0.7, ease: 'power2.inOut' },
+      { y: 645, opacity: 1, duration: 0.6, ease: 'back.out(1.4)' },
       SHOWCASE_START
     );
 
-    // Gentle living bob on the zoomed-in astronaut bean head during the 24s showcase
-    for (let t = SHOWCASE_START; t < SHOWCASE_START + 23.6; t += 1.0) {
-      master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t);
-      master.to('#wrapped-bean-head', { y: 14, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
+    // Gentle living bob on the zoomed-in astronaut bean head throughout all 12 months
+    for (let t = SHOWCASE_START + 0.6; t < SHOWCASE_START + 23.6; t += 1.0) {
+      master.to('#wrapped-bean-head', { y: -10, duration: 0.5, ease: 'sine.inOut' }, t);
+      master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
     }
 
     // Iterate all 12 months (January .. December), 2.0s each
+    const lastIdx = WRAPPED_MONTHS.length - 1; // 11
     WRAPPED_MONTHS.forEach((m, i) => {
       const startT = SHOWCASE_START + i * MONTH_DURATION;
       const cardSel = `#wrapped-card-${i}`;
       const dotSel = `#wrapped-dot-${i}`;
+      const faceSel = `#face-${m.reaction}`;
+      const progressFrac = i / lastIdx;
+
+      // Head travels progressively RIGHT (1040) -> LEFT (220)
+      const headX = Math.round(1040 - progressFrac * 820);
+      // Photo stage shifts opposite: UPPER-LEFT (410) -> UPPER-RIGHT (860)
+      const stageX = Math.round(410 + progressFrac * 450);
 
       // Highlight current month in the 12-segment Wrapped progress bar
       master.to(dotSel, { fill: m.accent, opacity: 1, duration: 0.25 }, startT);
 
       if (i === 0) {
-        // JANUARY: Zoom smoothly into the first photo 1s after takeoff!
+        // JANUARY (Frame B): Zoom smoothly into the first photo 1s after takeoff!
         master.set(cardSel, { x: 0, scale: 0.22, scaleX: 1, opacity: 0 }, startT);
-        master.to(
-          cardSel,
-          { scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' },
-          startT
-        );
-        // Subtle Ken Burns float during hold
+        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' }, startT);
         master.to(cardSel, { scale: 1.03, duration: 1.2, ease: 'sine.inOut' }, startT + 0.65);
       } else {
         const prevCardSel = `#wrapped-card-${i - 1}`;
+        const prevFaceSel = `#face-${WRAPPED_MONTHS[i - 1].reaction}`;
+
+        // Move head progressively RIGHT -> LEFT & photo stage LEFT -> RIGHT!
+        master.to('#wrapped-bean-cam', { x: headX, duration: 0.55, ease: 'power2.inOut' }, startT);
+        master.to('#wrapped-stage', { x: stageX, duration: 0.55, ease: 'power2.inOut' }, startT);
 
         // SPEED BLUR MOTION + SPEED LINES WARP TRANSITION between months!
         master.set('#wrapped-speed-burst', { x: 260, opacity: 0.95 }, startT - 0.08);
@@ -352,19 +377,32 @@ export function createRocketTimeline(
           startT - 0.06
         );
 
-        // Next month streaks in from the right and snaps crisp into center!
+        // Next month streaks in from the right and snaps crisp!
         master.set(cardSel, { x: 960, scale: 1, scaleX: 1.28, opacity: 0 }, startT - 0.02);
         master.to(
           cardSel,
           { x: 0, scaleX: 1, opacity: 1, duration: 0.34, ease: 'power3.out' },
           startT + 0.04
         );
-        // Subtle gentle float during the 2-second showcase
         master.to(cardSel, { scale: 1.03, duration: 1.45, ease: 'sine.inOut' }, startT + 0.42);
 
-        // Cute speed-lean reaction on the zoomed-in astronaut bean head!
-        master.to('#wrapped-bean-head', { rotation: -12, duration: 0.14, ease: 'power2.out' }, startT);
-        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.28, ease: 'back.out(2)' }, startT + 0.14);
+        // Swap expressive face reaction with a lively pop!
+        master.to(prevFaceSel, { opacity: 0, scale: 0.7, duration: 0.14, ease: 'power1.in' }, startT);
+        master.to(faceSel, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2.2)' }, startT + 0.12);
+
+        // Special comic burst for 'head-explode' reaction (September)!
+        if (m.reaction === 'head-explode') {
+          master.to('#fx-head-explode', { opacity: 1, scale: 1.08, duration: 0.32, ease: 'back.out(2.2)' }, startT + 0.14);
+          master.to('#wrapped-bean-head', { rotation: -8, duration: 0.08 }, startT + 0.14);
+          master.to('#wrapped-bean-head', { rotation: 8, duration: 0.08 }, startT + 0.22);
+          master.to('#wrapped-bean-head', { rotation: -5, duration: 0.08 }, startT + 0.3);
+          master.to('#wrapped-bean-head', { rotation: 0, duration: 0.12 }, startT + 0.38);
+          master.to('#fx-head-explode', { opacity: 0, scale: 0.3, duration: 0.25 }, startT + 1.85);
+        } else {
+          // Cute reactive speed-tilt on normal month transitions
+          master.to('#wrapped-bean-head', { rotation: -9, duration: 0.14, ease: 'power2.out' }, startT);
+          master.to('#wrapped-bean-head', { rotation: 0, duration: 0.28, ease: 'back.out(2)' }, startT + 0.14);
+        }
       }
     });
 
@@ -374,12 +412,13 @@ export function createRocketTimeline(
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.18 }, SHOWCASE_END + 0.2);
     master.set('#wrapped-stage', { attr: { filter: 'none' } }, SHOWCASE_END + 0.39);
-    master.to(`#wrapped-card-${WRAPPED_MONTHS.length - 1}`, { x: -980, scaleX: 1.25, opacity: 0, duration: 0.32, ease: 'power2.in' }, SHOWCASE_END - 0.04);
-    master.to('#wrapped-bean-cam', { opacity: 0, scale: 0.5, duration: 0.38, ease: 'power2.in' }, SHOWCASE_END);
+    master.to(`#wrapped-card-${lastIdx}`, { x: -980, scaleX: 1.25, opacity: 0, duration: 0.32, ease: 'power2.in' }, SHOWCASE_END - 0.04);
+    master.to('#wrapped-bean-cam', { y: 880, opacity: 0, duration: 0.42, ease: 'power2.in' }, SHOWCASE_END);
     master.to('#wrapped-showcase', { opacity: 0, duration: 0.4 }, SHOWCASE_END + 0.15);
 
-    // Return full sleigh to normal scale ready for North Pole descent
-    master.to('#sleigh-group', { x: 560, y: 310, scale: 1, duration: 0.9, ease: 'power2.inOut' }, SHOWCASE_END);
+    // Return full sleigh cleanly for North Pole descent
+    master.set('#sleigh-group', { x: 260, y: 290, scale: 1, opacity: 0 }, SHOWCASE_END - 0.05);
+    master.to('#sleigh-group', { x: 560, y: 310, opacity: 1, duration: 0.85, ease: 'power2.out' }, SHOWCASE_END);
 
     // =========================================================================
     // ACT 4: SNOWY NORTH POLE LANDING, SUIT REMOVAL & SANTA'S GREETING (32.0s – 38.5s)
