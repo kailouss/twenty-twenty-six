@@ -27,10 +27,14 @@
   ];
 </script>
 
-<!-- Directional horizontal motion blur filter (enabled ONLY during transitions for 60 FPS) -->
+<!-- Directional horizontal & zoom motion blur filters (enabled ONLY during transitions for 60 FPS) -->
 <defs>
   <filter id="wrapped-motion-blur" x="-35%" y="-15%" width="170%" height="130%">
     <feGaussianBlur id="wrapped-blur-node" in="SourceGraphic" stdDeviation="0 0" />
+  </filter>
+
+  <filter id="bean-zoom-blur" x="-35%" y="-35%" width="170%" height="170%">
+    <feGaussianBlur id="bean-blur-node" in="SourceGraphic" stdDeviation="0 0" />
   </filter>
 
   <clipPath id="wrapped-photo-clip">
@@ -172,23 +176,27 @@
         />
       </g>
 
-      <!-- Big plump flat-vector blue bean torso & head rising from bottom of screen -->
-      <path
-        d="M 0 -180 C 86 -180, 118 -96, 118 40 L 118 140 L -118 140 L -118 40 C -118 -96, -86 -180, 0 -180 Z"
-        fill="#2EA8E6"
-      />
-      <!-- Subtle flat shading on left side -->
-      <path
-        d="M -98 -68 C -114 -10, -118 48, -118 140 L -64 140 C -74 52, -78 -14, -70 -76 C -76 -108, -68 -136, -54 -158 C -78 -138, -90 -106, -98 -68 Z"
-        fill="#2290C9"
-        opacity="0.45"
-      />
-      <!-- Spacesuit collar ring near bottom -->
-      <rect x="-114" y="18" width="228" height="22" rx="11" fill="#F7F5EE" />
-      <rect x="-106" y="28" width="212" height="9" rx="4.5" fill="#D9383A" />
+      <!-- Big plump flat-vector blue bean torso & head rising from bottom of screen (body stays facing forward/right) -->
+      <g id="wrapped-bean-body">
+        <path
+          d="M 0 -180 C 86 -180, 118 -96, 118 40 L 118 140 L -118 140 L -118 40 C -118 -96, -86 -180, 0 -180 Z"
+          fill="#2EA8E6"
+        />
+        <!-- Subtle flat shading on left/back side (body faces forward right) -->
+        <path
+          d="M -98 -68 C -114 -10, -118 48, -118 140 L -64 140 C -74 52, -78 -14, -70 -76 C -76 -108, -68 -136, -54 -158 C -78 -138, -90 -106, -98 -68 Z"
+          fill="#2290C9"
+          opacity="0.45"
+        />
+        <!-- Spacesuit collar ring & forward chest buckle (stays facing forward!) -->
+        <rect x="-114" y="18" width="228" height="22" rx="11" fill="#F7F5EE" />
+        <rect x="-106" y="28" width="212" height="9" rx="4.5" fill="#D9383A" />
+        <rect x="26" y="54" width="38" height="24" rx="6" fill="#F7F5EE" opacity="0.9" />
+        <circle cx="45" cy="66" r="5" fill="#F7C143" />
+      </g>
 
-      <!-- ==================== 12 EXPRESSIVE FACE REACTIONS ==================== -->
-      <g id="wrapped-faces" transform="translate(0, -68)">
+      <!-- ==================== 12 EXPRESSIVE FACE REACTIONS (dynamically looks UP & toward the image!) ==================== -->
+      <g id="wrapped-faces" transform="translate(-32, -88)">
         <!-- 1. BIG SMILE (January) -->
         <g id="face-big-smile" class="face-reaction" opacity="1">
           <ellipse cx="-32" cy="-22" rx="11" ry="17" fill="#1A1A1A" />
