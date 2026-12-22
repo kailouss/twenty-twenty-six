@@ -34,6 +34,9 @@
   let roomSvg: SVGSVGElement | undefined = $state();
   let draggingId = $state<string | null>(null);
   let dragOffset = $state({ x: 0, y: 0 });
+  let resizingId = $state<string | null>(null);
+  let resizeStartDist = $state(40);
+  let resizeStartScale = $state(1);
 
   function getTemplate(id: string): DecorationTemplate | undefined {
     return catalog.find((c) => c.id === id);
@@ -105,7 +108,28 @@
     dragOffset = { x: pt.x - item.x, y: pt.y - item.y };
   }
 
+  function handleResizePointerDown(e: PointerEvent, item: PlacedDecoration) {
+    e.stopPropagation();
+    roomSvg?.setPointerCapture(e.pointerId);
+    const pt = toRoomCoords(e);
+    resizingId = item.instanceId;
+    selectedInstanceId = item.instanceId;
+    resizeStartDist = Math.max(18, Math.hypot(pt.x - item.x, pt.y - item.y));
+    resizeStartScale = item.scale;
+  }
+
   function handleRoomPointerMove(e: PointerEvent) {
+    if (resizingId) {
+      const target = placedItems.find((it) => it.instanceId === resizingId);
+      if (!target) return;
+      const pt = toRoomCoords(e);
+      const currDist = Math.hypot(pt.x - target.x, pt.y - target.y);
+      const nextScale = Math.max(0.4, Math.min(2.5, resizeStartScale * (currDist / resizeStartDist)));
+      placedItems = placedItems.map((it) =>
+        it.instanceId === resizingId ? { ...it, scale: nextScale } : it
+      );
+      return;
+    }
     if (!draggingId) return;
     const pt = toRoomCoords(e);
     const nx = Math.max(40, Math.min(1240, pt.x - dragOffset.x));
@@ -117,21 +141,15 @@
 
   function handleRoomPointerUp() {
     draggingId = null;
+    resizingId = null;
   }
 
-  function handleScaleSelected(delta: number) {
-    if (!selectedInstanceId) return;
-    placedItems = placedItems.map((it) =>
-      it.instanceId === selectedInstanceId
-        ? { ...it, scale: Math.max(0.5, Math.min(2.2, Math.round((it.scale + delta) * 10) / 10)) }
-        : it
-    );
-  }
-
-  function handleDeleteSelected() {
-    if (!selectedInstanceId) return;
-    placedItems = placedItems.filter((it) => it.instanceId !== selectedInstanceId);
-    selectedInstanceId = null;
+  function handleDeleteItem(e: Event, instanceId: string) {
+    e.stopPropagation();
+    placedItems = placedItems.filter((it) => it.instanceId !== instanceId);
+    if (selectedInstanceId === instanceId) {
+      selectedInstanceId = null;
+    }
   }
 
   function handleClearRoom() {
@@ -202,7 +220,7 @@
       class="room-svg"
       role="img"
       aria-label="Inside the cozy 2-storey gingerbread house with Christmas tree near the stairs, fireplace, couch, stairs, and dining table"
-      onclick={() => (selectedInstanceId = null)}
+      onpointerdown={() => (selectedInstanceId = null)}
       onpointermove={handleRoomPointerMove}
       onpointerup={handleRoomPointerUp}
       onpointercancel={handleRoomPointerUp}
@@ -446,33 +464,66 @@
               selectedInstanceId = item.instanceId;
             }}
           >
+            <DecorationSvg template={tpl} size={renderSize} />
+
             {#if selectedInstanceId === item.instanceId}
+              <!-- Dashed selection bounding box -->
               <rect
-                x="-6"
-                y="-6"
-                width={renderSize + 12}
-                height={renderSize + 12}
-                rx="12"
-                fill="rgba(255, 209, 102, 0.16)"
+                x="-8"
+                y="-8"
+                width={renderSize + 16}
+                height={renderSize + 16}
+                rx="10"
+                fill="rgba(255, 209, 102, 0.1)"
                 stroke="#FFD166"
                 stroke-width="3"
-                stroke-dasharray="6 4"
+                stroke-dasharray="7 5"
+                pointer-events="none"
               />
+
+              <!-- Top-Left Delete Handle (✕) -->
+              <g
+                class="handle-delete"
+                transform="translate(-8, -8)"
+                role="button"
+                tabindex="0"
+                aria-label={`Delete ${tpl.name}`}
+                onpointerdown={(e) => handleDeleteItem(e, item.instanceId)}
+                onclick={(e) => handleDeleteItem(e, item.instanceId)}
+              >
+                <circle cx="0" cy="0" r="14" fill="#D9383A" stroke="#FFFFFF" stroke-width="2.5" />
+                <path
+                  d="M -5 -5 L 5 5 M 5 -5 L -5 5"
+                  stroke="#FFFFFF"
+                  stroke-width="2.6"
+                  stroke-linecap="round"
+                />
+              </g>
+
+              <!-- Top-Right Resize Handle (↙↗ diagonal double-arrow) -->
+              <g
+                class="handle-resize"
+                transform={`translate(${renderSize + 8}, -8)`}
+                role="button"
+                tabindex="0"
+                aria-label={`Resize ${tpl.name}`}
+                onpointerdown={(e) => handleResizePointerDown(e, item)}
+              >
+                <circle cx="0" cy="0" r="14" fill="#FFFFFF" stroke="#1E2538" stroke-width="2.5" />
+                <path
+                  d="M -5 5 L 5 -5 M 0 -5 L 5 -5 L 5 0 M -5 0 L -5 5 L 0 5"
+                  fill="none"
+                  stroke="#1E2538"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </g>
             {/if}
-            <DecorationSvg template={tpl} size={renderSize} />
           </g>
         {/if}
       {/each}
     </svg>
-
-    {#if selectedInstanceId}
-      <div class="selection-bar">
-        <button class="sel-btn" onclick={() => handleScaleSelected(-0.2)}>− Smaller</button>
-        <button class="sel-btn" onclick={() => handleScaleSelected(0.2)}>+ Larger</button>
-        <button class="sel-btn danger" onclick={handleDeleteSelected}>Delete</button>
-        <button class="sel-btn" onclick={() => (selectedInstanceId = null)}>Done</button>
-      </div>
-    {/if}
   </div>
 
   <!-- ======================== CUSTOMIZATION SIDEBAR (RESPONSIVE DRAWER ON MOBILE) ======================== -->
@@ -565,6 +616,14 @@
     cursor: grabbing;
   }
 
+  .handle-delete {
+    cursor: pointer;
+  }
+
+  .handle-resize {
+    cursor: nesw-resize;
+  }
+
   .fireplace-flame {
     transform-origin: 0 -14px;
     animation: flicker 0.55s ease-in-out infinite alternate;
@@ -618,42 +677,6 @@
 
   .top-pill.accent:hover {
     background: #176141;
-  }
-
-  .selection-bar {
-    position: absolute;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 15;
-    display: flex;
-    gap: 6px;
-    background: rgba(20, 24, 52, 0.9);
-    padding: 7px 10px;
-    border-radius: 999px;
-    border: 1.5px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(8px);
-    max-width: 94%;
-  }
-
-  .sel-btn {
-    border: none;
-    background: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-    font-size: 0.8rem;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .sel-btn:hover {
-    background: rgba(255, 255, 255, 0.28);
-  }
-
-  .sel-btn.danger {
-    background: #d9383a;
   }
 
   /* Sidebar */
