@@ -3,9 +3,14 @@
   import type gsap from 'gsap';
   import AnimationStage from './components/AnimationStage.svelte';
   import HouseInterior from './components/HouseInterior.svelte';
+  import CharacterCreatorModal from './components/CharacterCreatorModal.svelte';
+  import RotatePhoneOverlay from './components/RotatePhoneOverlay.svelte';
   import { christmasMusic } from './lib/christmasMusic';
+  import { DEFAULT_CHARACTER, type CharacterConfig } from './lib/characterConfig';
 
   let timeline: gsap.core.Timeline | undefined = $state();
+  let character = $state<CharacterConfig>({ ...DEFAULT_CHARACTER });
+  let hasCreatedCharacter = $state(false);
   let hasStarted = $state(false);
   let hasFinished = $state(false);
   let isInsideHouse = $state(false);
@@ -16,11 +21,21 @@
     (window as unknown as { __rocketTimeline?: gsap.core.Timeline }).__rocketTimeline = tl;
 
     const params = new URLSearchParams(window.location.search);
+    const previewName = params.get('name');
+    if (previewName) {
+      character = { ...character, name: previewName };
+    }
     if (params.get('preview') === 'landed') {
+      hasCreatedCharacter = true;
       hasStarted = true;
       hasFinished = true;
       tl.progress(1).pause();
     }
+  }
+
+  function handleCharacterConfirmed(config: CharacterConfig) {
+    character = config;
+    hasCreatedCharacter = true;
   }
 
   function handleStart() {
@@ -69,6 +84,9 @@
 </script>
 
 <main class="viewport">
+  <!-- Christmas-themed Rotate Phone prompt when viewed on portrait mobile -->
+  <RotatePhoneOverlay />
+
   <!-- Floating Instrumental Jingle Bells Music Toggle -->
   <button
     class="music-btn"
@@ -79,12 +97,23 @@
     {isMuted ? '🔇' : '🔊'}
   </button>
 
+  <!-- Create Your Character modal shown before "Start" -->
+  {#if !hasCreatedCharacter && !hasStarted}
+    <CharacterCreatorModal
+      initialConfig={character}
+      onConfirm={handleCharacterConfirmed}
+    />
+  {/if}
+
   <!-- Keep AnimationStage mounted so returning outside restores the landed North Pole scene cleanly -->
   <div class={['scene-layer', { hidden: isInsideHouse }]}>
     <AnimationStage
+      {character}
+      {hasCreatedCharacter}
       {hasStarted}
       {hasFinished}
       onStart={handleStart}
+      onEditCharacter={() => (hasCreatedCharacter = false)}
       onReplay={handleReplay}
       onEnterHouse={handleEnterHouse}
       onTimelineReady={handleTimelineReady}
@@ -94,7 +123,7 @@
 
   {#if isInsideHouse}
     <div class="scene-layer interior-enter">
-      <HouseInterior onBackOutside={handleBackOutside} />
+      <HouseInterior playerName={character.name} onBackOutside={handleBackOutside} />
     </div>
   {/if}
 </main>

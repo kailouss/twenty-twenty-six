@@ -7,11 +7,15 @@
   import WrappedShowcase from './svg/WrappedShowcase.svelte';
   import SnowOverlay from './svg/SnowOverlay.svelte';
   import { createRocketTimeline } from '../lib/createRocketTimeline';
+  import { DEFAULT_CHARACTER, type CharacterConfig } from '../lib/characterConfig';
 
   interface Props {
+    character?: CharacterConfig;
+    hasCreatedCharacter: boolean;
     hasStarted: boolean;
     hasFinished: boolean;
     onStart: () => void;
+    onEditCharacter: () => void;
     onReplay: () => void;
     onEnterHouse: () => void;
     onTimelineReady?: (tl: gsap.core.Timeline) => void;
@@ -19,9 +23,12 @@
   }
 
   let {
+    character = DEFAULT_CHARACTER,
+    hasCreatedCharacter,
     hasStarted,
     hasFinished,
     onStart,
+    onEditCharacter,
     onReplay,
     onEnterHouse,
     onTimelineReady,
@@ -56,19 +63,24 @@
     role="img"
     aria-label="Christmas animation of a bean astronaut boarding a reindeer sleigh on a sunny day, flying through space, and landing at a snowy 2-storey gingerbread house where Santa waves hello"
   >
-    <SpaceEnvironment canEnterHouse={hasFinished} {onEnterHouse} />
-    <ChristmasSleigh />
-    <BeanCharacter />
-    <WrappedShowcase />
+    <SpaceEnvironment canEnterHouse={hasFinished} playerName={character.name} {onEnterHouse} />
+    <ChristmasSleigh {character} />
+    <BeanCharacter {character} />
+    <WrappedShowcase {character} />
     <SnowOverlay />
   </svg>
 
-  {#if !hasStarted}
+  {#if hasCreatedCharacter && !hasStarted}
     <div class="stage-overlay">
-      <button class="start-cta" onclick={onStart} aria-label="Start animation">
-        <span class="start-icon" aria-hidden="true">▶</span>
-        <span>Start</span>
-      </button>
+      <div class="start-stack">
+        <button class="start-cta" onclick={onStart} aria-label="Start animation">
+          <span class="start-icon" aria-hidden="true">▶</span>
+          <span>Start</span>
+        </button>
+        <button class="edit-char-link" onclick={onEditCharacter}>
+          ✎ Edit Character
+        </button>
+      </div>
     </div>
   {:else if hasFinished}
     <div class="stage-overlay bottom-right">
@@ -155,6 +167,29 @@
   .start-icon {
     font-size: 1.1rem;
     line-height: 1;
+  }
+
+  .start-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .edit-char-link {
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    background: rgba(20, 24, 52, 0.72);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+  }
+
+  .edit-char-link:hover {
+    background: rgba(20, 24, 52, 0.92);
   }
 
   .replay-cta {

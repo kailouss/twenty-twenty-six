@@ -1,7 +1,11 @@
 <script lang="ts">
-  // Flat-vector Christmas Sleigh pulled by 2 adorable reindeers (NO Santa Claus inside!).
-  // Includes an empty seat where the bean astronaut hops in during Act 1,
-  // animated reindeer legs, glowing Rudolph nose, and sparkling magic flight trail.
+  import { DEFAULT_CHARACTER, type CharacterConfig } from '../../lib/characterConfig';
+
+  interface Props {
+    character?: CharacterConfig;
+  }
+
+  let { character = DEFAULT_CHARACTER }: Props = $props();
 </script>
 
 <!-- Sleigh + Reindeers assembly: centered around (560, 515) on the ground, facing RIGHT -->
@@ -69,7 +73,7 @@
         <!-- Bean body -->
         <path
           d="M 0 -24 C 16 -24, 22 -8, 22 8 C 22 22, 12 26, 0 26 C -12 26, -22 22, -22 8 C -22 -8, -16 -24, 0 -24 Z"
-          fill="#2EA8E6"
+          fill={character.color}
         />
         <!-- Astronaut suit collar -->
         <rect x="-20" y="6" width="40" height="5" rx="2.5" fill="#F7F5EE" />
@@ -92,7 +96,7 @@
           opacity="0.85"
         />
         <!-- Little cheering arm -->
-        <path d="M 18 4 Q 30 -6 34 -18" fill="none" stroke="#2EA8E6" stroke-width="4" stroke-linecap="round" />
+        <path d="M 18 4 Q 30 -6 34 -18" fill="none" stroke={character.color} stroke-width="4" stroke-linecap="round" />
       </g>
 
       <!-- Sleigh main curved crimson body -->

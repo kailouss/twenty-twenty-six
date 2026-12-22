@@ -9,12 +9,14 @@
   import DecorationEditorModal from './DecorationEditorModal.svelte';
   import RoomPreviewModal from './RoomPreviewModal.svelte';
   import IllustratedPineTree from './svg/IllustratedPineTree.svelte';
+  import { formatMerryChristmas } from '../lib/characterConfig';
 
   interface Props {
+    playerName?: string;
     onBackOutside: () => void;
   }
 
-  let { onBackOutside }: Props = $props();
+  let { playerName = '', onBackOutside }: Props = $props();
 
   let catalog = $state<DecorationTemplate[]>(
     INITIAL_DECORATIONS.map((d) => ({
@@ -251,6 +253,33 @@
         ctx.fillStyle = '#F4E7D4';
         ctx.fillRect(0, 0, 1920, 1080);
         ctx.drawImage(img, 0, 0, 1920, 1080);
+
+        // Stamp personalized "MERRY CHRISTMAS (NAME)" festive banner on saved screenshot!
+        const bannerText = formatMerryChristmas(playerName);
+        ctx.save();
+        ctx.font = '900 58px system-ui, -apple-system, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const textWidth = Math.min(1680, ctx.measureText(bannerText).width + 110);
+        const pillX = (1920 - textWidth) / 2;
+        const pillY = 26;
+        const pillH = 86;
+
+        // Festive crimson & gold greeting pill at top-center
+        ctx.fillStyle = 'rgba(20, 24, 52, 0.78)';
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, textWidth, pillH, 43);
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFD166';
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFF6CC';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(bannerText, 960, pillY + pillH / 2 + 2);
+        ctx.restore();
+
         exportCanvas = canvas;
         previewDataUrl = canvas.toDataURL('image/png');
       }

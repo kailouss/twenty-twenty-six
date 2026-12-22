@@ -1,5 +1,13 @@
 <script lang="ts">
   import { WRAPPED_MONTHS } from '../../lib/wrappedMonths';
+  import { DEFAULT_CHARACTER, darkenHex, type CharacterConfig } from '../../lib/characterConfig';
+
+  interface Props {
+    character?: CharacterConfig;
+  }
+
+  let { character = DEFAULT_CHARACTER }: Props = $props();
+  let darkColor = $derived(darkenHex(character.color, 0.22));
 
   // Ambient continuous speed lines visible behind the showcase (matching storyboard Frame B & Last Frame)
   const ambientSpeedLines = [
@@ -176,16 +184,16 @@
         />
       </g>
 
-      <!-- Big plump flat-vector blue bean torso & head rising from bottom of screen (body stays facing forward/right) -->
+      <!-- Big plump flat-vector bean torso & head rising from bottom of screen (body stays facing forward/right) -->
       <g id="wrapped-bean-body">
         <path
           d="M 0 -180 C 86 -180, 118 -96, 118 40 L 118 140 L -118 140 L -118 40 C -118 -96, -86 -180, 0 -180 Z"
-          fill="#2EA8E6"
+          fill={character.color}
         />
         <!-- Subtle flat shading on left/back side (body faces forward right) -->
         <path
           d="M -98 -68 C -114 -10, -118 48, -118 140 L -64 140 C -74 52, -78 -14, -70 -76 C -76 -108, -68 -136, -54 -158 C -78 -138, -90 -106, -98 -68 Z"
-          fill="#2290C9"
+          fill={darkColor}
           opacity="0.45"
         />
         <!-- Spacesuit collar ring & forward chest buckle (stays facing forward!) -->

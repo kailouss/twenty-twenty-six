@@ -1,13 +1,17 @@
 <script lang="ts">
   import GingerbreadHouse from './GingerbreadHouse.svelte';
   import IllustratedPineTree from './IllustratedPineTree.svelte';
+  import { formatMerryChristmas } from '../../lib/characterConfig';
 
   interface Props {
     canEnterHouse?: boolean;
+    playerName?: string;
     onEnterHouse?: () => void;
   }
 
-  let { canEnterHouse = false, onEnterHouse }: Props = $props();
+  let { canEnterHouse = false, playerName = '', onEnterHouse }: Props = $props();
+  let greetingText = $derived(formatMerryChristmas(playerName));
+  let greetingFontSize = $derived(greetingText.length > 22 ? 38 : greetingText.length > 16 ? 44 : 52);
 
   // Christmas Edition layered flat-vector environment:
   // 1. Sunny departure sky with radiant Sun & grassy meadow
@@ -358,22 +362,21 @@
   <!-- 2-Storey Gingerbread House with cream roof, Christmas lights & waving Santa Claus! -->
   <GingerbreadHouse {canEnterHouse} {onEnterHouse} />
 
-  <!-- Festive "MERRY CHRISTMAS" greeting glowing in the North Pole winter sky -->
+  <!-- Festive personalized "MERRY CHRISTMAS (NAME)" greeting glowing in the North Pole winter sky -->
   <g id="merry-christmas-banner" transform="translate(640, 108)" opacity="0">
-    <!-- Subtle warm sky glow behind text -->
-    <ellipse cx="0" cy="-6" rx="285" ry="44" fill="#FFD166" opacity="0.14" />
+    <ellipse cx="0" cy="-6" rx="340" ry="46" fill="#FFD166" opacity="0.15" />
     <text
       x="0"
       y="4"
       text-anchor="middle"
       fill="#141834"
-      font-size="52"
+      font-size={greetingFontSize}
       font-weight="900"
-      letter-spacing="5"
+      letter-spacing="4"
       opacity="0.45"
       transform="translate(0, 4)"
     >
-      MERRY CHRISTMAS
+      {greetingText}
     </text>
     <text
       x="0"
@@ -383,15 +386,14 @@
       stroke="#D9383A"
       stroke-width="2.5"
       paint-order="stroke"
-      font-size="52"
+      font-size={greetingFontSize}
       font-weight="900"
-      letter-spacing="5"
+      letter-spacing="4"
     >
-      MERRY CHRISTMAS
+      {greetingText}
     </text>
-    <!-- Little twinkling gold stars flanking the greeting -->
-    <path d="M -292 -12 L -288 -2 L -278 1 L -288 4 L -292 14 L -296 4 L -306 1 L -296 -2 Z" fill="#FFD166" />
-    <path d="M 292 -12 L 296 -2 L 306 1 L 296 4 L 292 14 L 288 4 L 278 1 L 288 -2 Z" fill="#FFD166" />
+    <path d="M -340 -12 L -336 -2 L -326 1 L -336 4 L -340 14 L -344 4 L -354 1 L -344 -2 Z" fill="#FFD166" />
+    <path d="M 340 -12 L 344 -2 L 354 1 L 344 4 L 340 14 L 336 4 L 326 1 L 336 -2 Z" fill="#FFD166" />
   </g>
 
   <!-- Hero Big Illustrated Christmas Tree between Gingerbread House & Sleigh landing area -->
