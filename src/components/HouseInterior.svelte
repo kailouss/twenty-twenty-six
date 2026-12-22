@@ -286,19 +286,21 @@
       <button class="top-pill" onclick={onBackOutside} aria-label="Go back outside to North Pole">
         ← Outside
       </button>
-      <div class="top-right-group">
-        <button class="top-pill accent" onclick={handleOpenPreview} aria-label="Preview and save room screenshot">
-          📷 Preview &amp; Save
-        </button>
-        <button
-          class="top-pill"
-          onclick={() => (isSidebarOpen = !isSidebarOpen)}
-          aria-label={isSidebarOpen ? 'Close decorations sidebar' : 'Open decorations sidebar'}
-        >
-          {isSidebarOpen ? 'Hide Sidebar ›' : '‹ Decorations'}
-        </button>
-      </div>
+      <button class="top-pill accent" onclick={handleOpenPreview} aria-label="Preview and save room screenshot">
+        📷 Preview &amp; Save
+      </button>
     </div>
+
+    <!-- Side-edge arrow tab to collapse / expand the Decorations sidebar -->
+    <button
+      class="sidebar-edge-tab"
+      onclick={() => (isSidebarOpen = !isSidebarOpen)}
+      aria-label={isSidebarOpen ? 'Hide decorations sidebar' : 'Show decorations sidebar'}
+      title={isSidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
+    >
+      <span class="edge-arrow-desktop">{isSidebarOpen ? '›' : '‹'}</span>
+      <span class="edge-arrow-mobile">{isSidebarOpen ? '⌄' : '⌃'}</span>
+    </button>
 
     <svg
       bind:this={roomSvg}
@@ -873,6 +875,40 @@
     background: #176141;
   }
 
+  /* Side-edge arrow toggle tab docked on the room/sidebar border */
+  .sidebar-edge-tab {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    z-index: 20;
+    width: 28px;
+    height: 68px;
+    border: 2px solid #d6bfa6;
+    border-right: none;
+    border-radius: 14px 0 0 14px;
+    background: #fff9f0;
+    color: #4a2510;
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: -4px 0 14px rgba(20, 12, 8, 0.28);
+    transition: background 0.14s ease, width 0.14s ease;
+  }
+
+  .sidebar-edge-tab:hover {
+    background: #ffd166;
+    width: 34px;
+  }
+
+  .edge-arrow-mobile {
+    display: none;
+  }
+
   /* Sidebar */
   .sidebar {
     background: #fff9f0;
@@ -1051,6 +1087,34 @@
       top: 10px;
       left: 10px;
       right: 10px;
+    }
+
+    .sidebar-edge-tab {
+      top: auto;
+      right: auto;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 26px;
+      border: 2px solid #d6bfa6;
+      border-bottom: none;
+      border-radius: 14px 14px 0 0;
+      box-shadow: 0 -4px 12px rgba(20, 12, 8, 0.25);
+    }
+
+    .sidebar-edge-tab:hover {
+      width: 68px;
+      height: 30px;
+    }
+
+    .edge-arrow-desktop {
+      display: none;
+    }
+
+    .edge-arrow-mobile {
+      display: inline;
+      font-size: 1.2rem;
     }
   }
 </style>
