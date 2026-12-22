@@ -28,6 +28,12 @@
   let selectedInstanceId = $state<string | null>(null);
   let editingTemplate = $state<DecorationTemplate | null>(null);
 
+  // Interactive room states
+  let isSidebarOpen = $state(true);
+  let isFireLit = $state(true);
+  let wallFrameImage = $state<string | null>(null);
+  let frameFileInput: HTMLInputElement | undefined = $state();
+
   // Preview & screenshot export state
   let previewDataUrl = $state<string | null>(null);
   let exportCanvas: HTMLCanvasElement | null = null;
@@ -42,6 +48,16 @@
   let rotateStartAngle = $state(0);
   let rotateInitialDeg = $state(0);
 
+  // 2D flat side-profile stairs steps ascending left -> right on far right behind dining table
+  const flatSteps = [
+    { x: 930, y: 472, railTopY: 360 },
+    { x: 990, y: 404, railTopY: 292 },
+    { x: 1050, y: 336, railTopY: 224 },
+    { x: 1110, y: 268, railTopY: 156 },
+    { x: 1170, y: 200, railTopY: 88 },
+    { x: 1230, y: 132, railTopY: 82 },
+  ];
+
   function getTemplate(id: string): DecorationTemplate | undefined {
     return catalog.find((c) => c.id === id);
   }
@@ -50,14 +66,13 @@
     const jitter = () => Math.round((Math.random() - 0.5) * 44);
     if (templateId.startsWith('chandelier')) return { x: 640 + jitter(), y: 120 };
     if (templateId.startsWith('socks')) return { x: 320 + jitter(), y: 405 };
-    // Christmas tree is now centered beside the stairs at x=625!
     if (templateId.startsWith('christmas-ball') || templateId.startsWith('star') || templateId.startsWith('candy-cane')) {
-      return { x: 625 + jitter(), y: 365 + jitter() };
+      return { x: 685 + jitter(), y: 365 + jitter() };
     }
-    if (templateId.startsWith('gift')) return { x: 625 + jitter(), y: 605 };
-    if (templateId.startsWith('candle') || templateId.startsWith('flowers')) return { x: 1085 + jitter(), y: 495 };
+    if (templateId.startsWith('gift')) return { x: 685 + jitter(), y: 605 };
+    if (templateId.startsWith('candle') || templateId.startsWith('flowers')) return { x: 1055 + jitter(), y: 495 };
     if (templateId.startsWith('wreath')) return { x: 320, y: 270 };
-    if (templateId.startsWith('ribbon') || templateId.startsWith('christmas-leafs')) return { x: 815 + jitter(), y: 420 };
+    if (templateId.startsWith('ribbon') || templateId.startsWith('christmas-leafs')) return { x: 1040 + jitter(), y: 310 };
     if (templateId.startsWith('bushes')) return { x: 125 + jitter(), y: 580 };
     return { x: 640 + jitter(), y: 380 + jitter() };
   }
@@ -84,7 +99,6 @@
   function toRoomCoords(e: PointerEvent): { x: number; y: number } {
     if (!roomSvg) return { x: 640, y: 360 };
     const rect = roomSvg.getBoundingClientRect();
-    // Account for meet aspect ratio on mobile/narrow viewports
     const svgAspect = 1280 / 720;
     const rectAspect = rect.width / rect.height;
     let renderW = rect.width;
@@ -104,12 +118,17 @@
     };
   }
 
+  // Must select an item FIRST before it can be dragged/moved!
   function handleItemPointerDown(e: PointerEvent, item: PlacedDecoration) {
     e.stopPropagation();
-    (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    if (selectedInstanceId !== item.instanceId) {
+      selectedInstanceId = item.instanceId;
+      draggingId = null;
+      return;
+    }
+    roomSvg?.setPointerCapture(e.pointerId);
     const pt = toRoomCoords(e);
     draggingId = item.instanceId;
-    selectedInstanceId = item.instanceId;
     dragOffset = { x: pt.x - item.x, y: pt.y - item.y };
   }
 
@@ -184,9 +203,32 @@
     selectedInstanceId = null;
   }
 
+  function handleWallFrameClick(e: Event) {
+    e.stopPropagation();
+    frameFileInput?.click();
+  }
+
+  function handleFrameFileChange(e: Event) {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        wallFrameImage = reader.result;
+      }
+    };
+    reader.readAsDataURL(file);
+    input.value = '';
+  }
+
+  function handleToggleFire(e: Event) {
+    e.stopPropagation();
+    isFireLit = !isFireLit;
+  }
+
   async function handleOpenPreview() {
     if (!roomSvg) return;
-    // Clear selection outline before taking screenshot
     selectedInstanceId = null;
     await tick();
 
@@ -228,16 +270,34 @@
   }
 </script>
 
-<div class="interior-shell">
+<!-- Hidden file picker for the interactive wall picture frame -->
+<input
+  bind:this={frameFileInput}
+  type="file"
+  accept="image/*"
+  class="hidden-file-input"
+  onchange={handleFrameFileChange}
+/>
+
+<div class={['interior-shell', { 'sidebar-closed': !isSidebarOpen }]}>
   <!-- Main Cozy Gingerbread House Interior Room -->
   <div class="room-stage">
     <div class="room-top-bar">
       <button class="top-pill" onclick={onBackOutside} aria-label="Go back outside to North Pole">
         ← Outside
       </button>
-      <button class="top-pill accent" onclick={handleOpenPreview} aria-label="Preview and save room screenshot">
-        📷 Preview &amp; Save
-      </button>
+      <div class="top-right-group">
+        <button class="top-pill accent" onclick={handleOpenPreview} aria-label="Preview and save room screenshot">
+          📷 Preview &amp; Save
+        </button>
+        <button
+          class="top-pill"
+          onclick={() => (isSidebarOpen = !isSidebarOpen)}
+          aria-label={isSidebarOpen ? 'Close decorations sidebar' : 'Open decorations sidebar'}
+        >
+          {isSidebarOpen ? 'Hide Sidebar ›' : '‹ Decorations'}
+        </button>
+      </div>
     </div>
 
     <svg
@@ -246,13 +306,13 @@
       preserveAspectRatio="xMidYMid meet"
       class="room-svg"
       role="img"
-      aria-label="Inside the cozy 2-storey gingerbread house with Christmas tree near the stairs, fireplace, couch, stairs, and dining table"
+      aria-label="Inside the cozy 2-storey gingerbread house with Christmas tree, interactive fireplace, uploadable picture frame, couch, dining table, and 2D flat stairs"
       onpointerdown={() => (selectedInstanceId = null)}
       onpointermove={handleRoomPointerMove}
       onpointerup={handleRoomPointerUp}
       onpointercancel={handleRoomPointerUp}
     >
-      <!-- ======================== DEPTH, LIGHTING & MATERIAL GRADIENTS ======================== -->
+      <!-- ======================== DEPTH, LIGHTING & CLIP DEFS ======================== -->
       <defs>
         <linearGradient id="wall-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#E4CFB4" />
@@ -282,28 +342,21 @@
           <stop offset="50%" stop-color="#B86656" />
           <stop offset="100%" stop-color="#8C4437" />
         </linearGradient>
-        <linearGradient id="tree-tier-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#2FA372" />
-          <stop offset="55%" stop-color="#1E7A53" />
-          <stop offset="100%" stop-color="#124E34" />
-        </linearGradient>
         <linearGradient id="couch-grad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color="#FBF5EB" />
           <stop offset="100%" stop-color="#DFCBB0" />
         </linearGradient>
-        <linearGradient id="wood-stair-grad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#B86B36" />
-          <stop offset="100%" stop-color="#7D421F" />
-        </linearGradient>
+        <clipPath id="wall-frame-clip">
+          <rect x="-46" y="-60" width="92" height="120" rx="4" />
+        </clipPath>
       </defs>
 
       <!-- ======================== ROOM ARCHITECTURE WITH GINGERBREAD OUTLINES ======================== -->
       <rect x="0" y="0" width="1280" height="548" fill="url(#wall-grad)" />
-      <!-- Subtle lower wall wainscoting panels with gingerbread trim outline -->
       <rect x="0" y="396" width="1280" height="142" fill="#E6D2B8" opacity="0.65" />
       <rect x="0" y="392" width="1280" height="8" fill="#C9AB89" stroke="#5C3218" stroke-width="2" />
 
-      <!-- Ceiling gingerbread wood beams + piped cream icing trim + outline -->
+      <!-- Ceiling gingerbread wood beams + scalloped cream icing trim -->
       <rect x="0" y="0" width="1280" height="82" fill="url(#ceiling-grad)" stroke="#4A2510" stroke-width="3" />
       <path
         d="M 0 82 Q 40 94 80 82 Q 120 94 160 82 Q 200 94 240 82 Q 280 94 320 82 Q 360 94 400 82 Q 440 94 480 82 Q 520 94 560 82 Q 600 94 640 82 Q 680 94 720 82 Q 760 94 800 82 Q 840 94 880 82 Q 920 94 960 82 Q 1000 94 1040 82 Q 1080 94 1120 82 Q 1160 94 1200 82 Q 1240 94 1280 82"
@@ -316,30 +369,77 @@
       <rect x="190" y="0" width="30" height="86" fill="#A66134" stroke="#4A2510" stroke-width="2.5" />
       <rect x="625" y="0" width="30" height="86" fill="#A66134" stroke="#4A2510" stroke-width="2.5" />
       <rect x="1040" y="0" width="30" height="86" fill="#A66134" stroke="#4A2510" stroke-width="2.5" />
-      <!-- Baseboard trim -->
       <rect x="0" y="534" width="1280" height="18" fill="#8C4E27" stroke="#4A2510" stroke-width="2.5" />
       <rect x="0" y="534" width="1280" height="4" fill="#B87042" />
 
-      <!-- Rich Wood Plank Floor with perspective depth & gingerbread plank outlines -->
+      <!-- Rich Wood Plank Floor -->
       <rect x="0" y="548" width="1280" height="172" fill="url(#floor-grad)" stroke="#4A2510" stroke-width="2.5" />
       <rect x="0" y="548" width="1280" height="14" fill="#4A2510" opacity="0.24" />
       <line x1="0" y1="586" x2="1280" y2="586" stroke="#5C3218" stroke-width="2.2" opacity="0.45" />
       <line x1="0" y1="628" x2="1280" y2="628" stroke="#5C3218" stroke-width="2.2" opacity="0.45" />
       <line x1="0" y1="674" x2="1280" y2="674" stroke="#5C3218" stroke-width="2.2" opacity="0.45" />
 
-      <!-- Cozy Left-Wall Holiday Picture Frame with Gingerbread Outline -->
-      <g transform="translate(116, 260)" stroke="#4A2510" stroke-width="2.6" stroke-linejoin="round">
-        <rect x="-52" y="-66" width="104" height="132" rx="8" fill="#8C4E27" />
-        <rect x="-42" y="-56" width="84" height="112" rx="4" fill="#1C315E" stroke="#FFFDF7" stroke-width="2" />
-        <circle cx="18" cy="-30" r="10" fill="#FFF6CC" stroke="none" />
-        <polygon points="-10,-10 -34,38 14,38" fill="#199C57" stroke="none" />
-        <polygon points="16,4 -4,44 36,44" fill="#127A43" stroke="none" />
-        <rect x="-42" y="38" width="84" height="18" fill="#EAF3FC" stroke="none" />
+      <!-- ======================== INTERACTIVE WALL PICTURE FRAME (UPLOAD IMAGE!) ======================== -->
+      <g
+        id="wall-picture-frame"
+        transform="translate(116, 260)"
+        class="interactive-prop"
+        role="button"
+        tabindex="0"
+        aria-label="Upload custom photo into wall picture frame"
+        onpointerdown={(e) => e.stopPropagation()}
+        onclick={handleWallFrameClick}
+      >
+        <rect x="-56" y="-70" width="112" height="140" rx="8" fill="#8C4E27" stroke="#4A2510" stroke-width="3" />
+        <rect x="-46" y="-60" width="92" height="120" rx="4" fill="#F3F5F8" stroke="#FFFDF7" stroke-width="2.2" />
+        <g clip-path="url(#wall-frame-clip)">
+          {#if wallFrameImage}
+            <image
+              href={wallFrameImage}
+              x="-46"
+              y="-60"
+              width="92"
+              height="120"
+              preserveAspectRatio="xMidYMid slice"
+            />
+          {:else}
+            <image
+              href="/placeholder.png"
+              x="-38"
+              y="-52"
+              width="76"
+              height="74"
+              preserveAspectRatio="xMidYMid meet"
+            />
+            <text
+              x="0"
+              y="34"
+              text-anchor="middle"
+              fill="#5A6472"
+              font-size="9.5"
+              font-weight="800"
+            >
+              insert image
+            </text>
+            <text
+              x="0"
+              y="47"
+              text-anchor="middle"
+              fill="#5A6472"
+              font-size="9.5"
+              font-weight="800"
+            >
+              here
+            </text>
+          {/if}
+        </g>
       </g>
 
-      <!-- ======================== FIREPLACE & WARM GLOW (GINGERBREAD OUTLINED) ======================== -->
+      <!-- ======================== FIREPLACE (CLICK FIRE TO PUT OUT / IGNITE!) ======================== -->
       <g transform="translate(320, 548)">
-        <ellipse cx="0" cy="-70" rx="260" ry="220" fill="url(#fireplace-warm-glow)" />
+        {#if isFireLit}
+          <ellipse cx="0" cy="-70" rx="260" ry="220" fill="url(#fireplace-warm-glow)" />
+        {/if}
 
         <!-- Cozy round braided rug -->
         <ellipse cx="16" cy="64" rx="145" ry="38" fill="#6E201D" opacity="0.32" transform="translate(0, 6)" />
@@ -347,7 +447,7 @@
         <ellipse cx="16" cy="64" rx="114" ry="27" fill="#F2E4CE" stroke="#5C3218" stroke-width="1.8" />
         <ellipse cx="16" cy="64" rx="86" ry="18" fill="#D9383A" />
 
-        <!-- Brick chimney with gingerbread outline -->
+        <!-- Brick chimney -->
         <rect x="-86" y="-468" width="172" height="310" fill="url(#brick-grad)" stroke="#4A2510" stroke-width="3" />
         <g fill="#7A382D" opacity="0.52">
           <rect x="-74" y="-440" width="44" height="14" rx="2" />
@@ -361,24 +461,40 @@
           <rect x="20" y="-354" width="46" height="14" rx="2" />
         </g>
 
-        <!-- Fireplace hearth body + scalloped cream icing mantle -->
+        <!-- Fireplace hearth & icing mantle -->
         <rect x="-104" y="-158" width="208" height="158" rx="6" fill="url(#brick-grad)" stroke="#4A2510" stroke-width="3" />
         <rect x="-118" y="-176" width="236" height="24" rx="8" fill="#FFFDF7" stroke="#5C3218" stroke-width="2.8" />
         <rect x="-114" y="-158" width="228" height="7" rx="3" fill="#E6D8C5" />
 
-        <!-- Firebox arch & glowing crackling fire -->
-        <path d="M -56 0 L -56 -88 Q 0 -124 56 -88 L 56 0 Z" fill="#211718" stroke="#4A2510" stroke-width="3" />
-        <rect x="-36" y="-16" width="72" height="12" rx="6" fill="#6E3B1B" stroke="#3B1E0D" stroke-width="2" />
-        <rect x="-28" y="-22" width="56" height="10" rx="5" fill="#8C4E27" stroke="#3B1E0D" stroke-width="2" transform="rotate(-8)" />
-        <g class="fireplace-flame">
-          <path d="M -30 -14 C -36 -52, -10 -78, 0 -94 C 14 -74, 36 -50, 28 -14 Z" fill="#EB5E3C" />
-          <path d="M -18 -14 C -22 -42, -6 -58, 2 -72 C 10 -56, 22 -40, 16 -14 Z" fill="#FFD166" />
-          <path d="M -9 -14 C -10 -30, -2 -40, 1 -48 C 6 -38, 12 -28, 8 -14 Z" fill="#FFF6CC" />
+        <!-- Clickable Firebox to put out / ignite the fire! -->
+        <g
+          id="fireplace-firebox"
+          class="interactive-prop"
+          role="button"
+          tabindex="0"
+          aria-label={isFireLit ? 'Put out fireplace fire' : 'Ignite fireplace fire'}
+          onpointerdown={(e) => e.stopPropagation()}
+          onclick={handleToggleFire}
+        >
+          <path d="M -56 0 L -56 -88 Q 0 -124 56 -88 L 56 0 Z" fill="#211718" stroke="#4A2510" stroke-width="3" />
+          <rect x="-36" y="-16" width="72" height="12" rx="6" fill="#6E3B1B" stroke="#3B1E0D" stroke-width="2" />
+          <rect x="-28" y="-22" width="56" height="10" rx="5" fill="#8C4E27" stroke="#3B1E0D" stroke-width="2" transform="rotate(-8)" />
+          {#if isFireLit}
+            <g class="fireplace-flame">
+              <path d="M -30 -14 C -36 -52, -10 -78, 0 -94 C 14 -74, 36 -50, 28 -14 Z" fill="#EB5E3C" />
+              <path d="M -18 -14 C -22 -42, -6 -58, 2 -72 C 10 -56, 22 -40, 16 -14 Z" fill="#FFD166" />
+              <path d="M -9 -14 C -10 -30, -2 -40, 1 -48 C 6 -38, 12 -28, 8 -14 Z" fill="#FFF6CC" />
+            </g>
+          {:else}
+            <!-- Soft dim embers when fire is put out -->
+            <ellipse cx="0" cy="-14" rx="22" ry="5" fill="#EB5E3C" opacity="0.25" />
+          {/if}
         </g>
+
         <rect x="-114" y="-8" width="228" height="16" rx="4" fill="#8A4437" stroke="#4A2510" stroke-width="2.6" />
       </g>
 
-      <!-- ======================== SNOWY NIGHT WINDOW (GINGERBREAD OUTLINED) ======================== -->
+      <!-- ======================== SNOWY NIGHT WINDOW (BACK-CENTER) ======================== -->
       <g transform="translate(505, 285)" stroke="#4A2510" stroke-width="2.6" stroke-linejoin="round">
         <rect x="-54" y="-82" width="108" height="164" rx="8" fill="#9E582B" />
         <rect x="-42" y="-70" width="84" height="140" rx="4" fill="#13244A" stroke="#FFFDF7" stroke-width="2" />
@@ -392,31 +508,46 @@
         <rect x="-60" y="76" width="120" height="14" rx="5" fill="#B56835" />
       </g>
 
-      <!-- ======================== STAIRS TO 2ND FLOOR (GINGERBREAD OUTLINED) ======================== -->
-      <g transform="translate(805, 548)" stroke="#4A2510" stroke-width="2.4" stroke-linejoin="round">
-        <polygon points="-92,-462 32,-462 110,-12 -92,-12" fill="#DBC8B0" />
-        {#each Array.from({ length: 10 }, (_, s) => s) as step}
-          <rect x={-88 + step * 11} y={-430 + step * 42} width={118} height="14" rx="3" fill="url(#wood-stair-grad)" />
-          <rect x={-88 + step * 11} y={-416 + step * 42} width={118} height="28" fill="#FAF4EA" />
+      <!-- ======================== 2D FLAT STAIRS ON FAR RIGHT (RIGHT BEHIND DINING TABLE!) ======================== -->
+      <g id="flat-stairs" stroke="#3B1E0D" stroke-width="3" stroke-linejoin="round">
+        <!-- Vertical brown wooden balusters rising from each step up to the diagonal handrail (matching reference sketch!) -->
+        {#each flatSteps as st}
+          <polygon
+            points={`${st.x + 12},${st.y} ${st.x + 42},${st.y} ${st.x + 42},${st.railTopY - 26} ${st.x + 12},${st.railTopY}`}
+            fill="#B57245"
+          />
         {/each}
-        <polygon points="-92,-455 -66,-455 110,-12 72,-12" fill="url(#wood-stair-grad)" />
-        <line x1="-82" y1="-468" x2="108" y2="-128" stroke="#4A2510" stroke-width="18" stroke-linecap="round" />
-        <line x1="-82" y1="-468" x2="108" y2="-128" stroke="#BA6E3A" stroke-width="10" stroke-linecap="round" />
-        {#each [0, 1, 2, 3, 4, 5, 6] as p}
-          <rect x={-68 + p * 26} y={-432 + p * 46} width="8" height="92" rx="3" fill="#7D421F" />
+
+        <!-- Clean 2D flat stepped white/cream stair body ascending left -> right -->
+        <path
+          d="M 930 548
+             L 930 472 L 990 472
+             L 990 404 L 1050 404
+             L 1050 336 L 1110 336
+             L 1110 268 L 1170 268
+             L 1170 200 L 1230 200
+             L 1230 132 L 1280 132
+             L 1280 548 Z"
+          fill="#FFFDF7"
+        />
+        <!-- Crisp gingerbread tread caps on each 2D flat step -->
+        {#each flatSteps as st}
+          <rect x={st.x - 2} y={st.y - 6} width="64" height="10" rx="3" fill="#B56835" />
         {/each}
-        <rect x="92" y="-146" width="24" height="148" rx="6" fill="url(#wood-stair-grad)" />
-        <circle cx="104" cy="-152" r="16" fill="#BA6E3A" />
+
+        <!-- Diagonal top handrail bar -->
+        <line x1="922" y1="364" x2="1282" y2="56" stroke="#3B1E0D" stroke-width="14" stroke-linecap="round" />
+        <line x1="922" y1="364" x2="1282" y2="56" stroke="#B57245" stroke-width="7" stroke-linecap="round" />
       </g>
 
-      <!-- ======================== ILLUSTRATED CHRISTMAS TREE (NEAR CENTER, STAIR SIDE!) ======================== -->
-      <g transform="translate(625, 622)">
+      <!-- ======================== ILLUSTRATED CHRISTMAS TREE (NEAR CENTER!) ======================== -->
+      <g transform="translate(685, 622)">
         <ellipse cx="0" cy="8" rx="126" ry="20" fill="#5E3517" opacity="0.38" />
         <IllustratedPineTree showStar={true} outlined={true} />
       </g>
 
-      <!-- ======================== DINING TABLE & CHAIRS (GINGERBREAD OUTLINED) ======================== -->
-      <g transform="translate(1085, 574)" stroke="#4A2510" stroke-width="2.4" stroke-linejoin="round">
+      <!-- ======================== DINING TABLE & CHAIRS (RIGHT IN FRONT OF STAIRS!) ======================== -->
+      <g transform="translate(1055, 574)" stroke="#4A2510" stroke-width="2.4" stroke-linejoin="round">
         <ellipse cx="0" cy="48" rx="156" ry="18" fill="#5E3517" opacity="0.34" stroke="none" />
         <g transform="translate(-118, -24)">
           <rect x="-24" y="-68" width="12" height="118" rx="4" fill="#7D421F" />
@@ -439,7 +570,7 @@
         <path d="M -50 -48 L 50 -48 L 46 -8 Q 0 4 -46 -8 Z" fill="#D9383A" />
       </g>
 
-      <!-- ======================== COZY COUCH (GINGERBREAD OUTLINED) ======================== -->
+      <!-- ======================== COZY COUCH (FRONT OF FIREPLACE) ======================== -->
       <g transform="translate(325, 624)" stroke="#4A2510" stroke-width="2.5" stroke-linejoin="round">
         <ellipse cx="0" cy="40" rx="136" ry="17" fill="#5E3517" opacity="0.36" stroke="none" />
         <rect x="-102" y="18" width="14" height="24" rx="4" fill="#6E3B1B" />
@@ -454,7 +585,7 @@
         <path d="M -78 -48 Q -52 -54 -36 -40 L -32 10 Q -50 18 -64 8 Z" fill="#7CD4B2" opacity="0.65" stroke="none" />
       </g>
 
-      <!-- Subtle room edge vignette for cozy atmospheric depth -->
+      <!-- Subtle room edge vignette -->
       <rect x="0" y="0" width="1280" height="720" fill="url(#room-vignette)" pointer-events="none" />
 
       <!-- ======================== USER-PLACED INTERACTIVE DECORATIONS ======================== -->
@@ -462,32 +593,31 @@
         {@const tpl = getTemplate(item.templateId)}
         {#if tpl}
           {@const renderSize = tpl.defaultSize * item.scale}
+          {@const isSelected = selectedInstanceId === item.instanceId}
           <g
             transform={`translate(${item.x}, ${item.y}) rotate(${item.rotation}) translate(${-renderSize / 2}, ${-renderSize / 2})`}
-            class={['placed-item', { selected: selectedInstanceId === item.instanceId }]}
+            class={['placed-item', { selected: isSelected }]}
             onpointerdown={(e) => handleItemPointerDown(e, item)}
-            onclick={(e) => {
-              e.stopPropagation();
-              selectedInstanceId = item.instanceId;
-            }}
           >
-            <DecorationSvg template={tpl} size={renderSize} />
+            <!-- Full-square invisible hitbox so the entire square is easy to click/drag! -->
+            <rect
+              class="item-square-hitbox"
+              x="-8"
+              y="-8"
+              width={renderSize + 16}
+              height={renderSize + 16}
+              rx="10"
+              fill={isSelected ? 'rgba(255, 209, 102, 0.1)' : 'transparent'}
+              stroke={isSelected ? '#FFD166' : 'none'}
+              stroke-width={isSelected ? '3' : '0'}
+              stroke-dasharray={isSelected ? '7 5' : 'none'}
+            />
 
-            {#if selectedInstanceId === item.instanceId}
-              <!-- Dashed selection bounding box -->
-              <rect
-                x="-8"
-                y="-8"
-                width={renderSize + 16}
-                height={renderSize + 16}
-                rx="10"
-                fill="rgba(255, 209, 102, 0.1)"
-                stroke="#FFD166"
-                stroke-width="3"
-                stroke-dasharray="7 5"
-                pointer-events="none"
-              />
+            <g pointer-events="none">
+              <DecorationSvg template={tpl} size={renderSize} />
+            </g>
 
+            {#if isSelected}
               <!-- Top-Left Delete Handle (✕) -->
               <g
                 class="handle-delete"
@@ -553,39 +683,41 @@
     </svg>
   </div>
 
-  <!-- ======================== CUSTOMIZATION SIDEBAR (RESPONSIVE DRAWER ON MOBILE) ======================== -->
-  <aside class="sidebar" aria-label="Christmas house decorations">
-    <div class="sidebar-header">
-      <div>
-        <h2>Decorations</h2>
-        <p>Tap to place · Edit to paint</p>
+  <!-- ======================== TOGGLEABLE CUSTOMIZATION SIDEBAR ======================== -->
+  {#if isSidebarOpen}
+    <aside class="sidebar" aria-label="Christmas house decorations">
+      <div class="sidebar-header">
+        <div>
+          <h2>Decorations</h2>
+          <p>Tap to place · Edit to paint</p>
+        </div>
+        {#if placedItems.length > 0}
+          <button class="clear-btn" onclick={handleClearRoom}>Clear ({placedItems.length})</button>
+        {/if}
       </div>
-      {#if placedItems.length > 0}
-        <button class="clear-btn" onclick={handleClearRoom}>Clear ({placedItems.length})</button>
-      {/if}
-    </div>
 
-    <div class="sidebar-list">
-      {#each catalog as item (item.id)}
-        <div class={['deco-card', { custom: item.isCustomCopy }]}>
-          <button
-            class="deco-preview-btn"
-            onclick={() => handleAddDecoration(item)}
-            title={`Place ${item.name} in the house`}
-          >
-            <DecorationSvg template={item} size={52} />
-          </button>
-          <div class="deco-meta">
-            <span class="deco-name">{item.name}</span>
-            <div class="deco-actions">
-              <button class="add-btn" onclick={() => handleAddDecoration(item)}>+ Place</button>
-              <button class="edit-btn" onclick={() => (editingTemplate = item)}>Edit</button>
+      <div class="sidebar-list">
+        {#each catalog as item (item.id)}
+          <div class={['deco-card', { custom: item.isCustomCopy }]}>
+            <button
+              class="deco-preview-btn"
+              onclick={() => handleAddDecoration(item)}
+              title={`Place ${item.name} in the house`}
+            >
+              <DecorationSvg template={item} size={52} />
+            </button>
+            <div class="deco-meta">
+              <span class="deco-name">{item.name}</span>
+              <div class="deco-actions">
+                <button class="add-btn" onclick={() => handleAddDecoration(item)}>+ Place</button>
+                <button class="edit-btn" onclick={() => (editingTemplate = item)}>Edit</button>
+              </div>
             </div>
           </div>
-        </div>
-      {/each}
-    </div>
-  </aside>
+        {/each}
+      </div>
+    </aside>
+  {/if}
 </div>
 
 <!-- High z-index Bucket Paint & Brush Customization Modal -->
@@ -607,6 +739,10 @@
 {/if}
 
 <style>
+  .hidden-file-input {
+    display: none;
+  }
+
   .interior-shell {
     width: 100vw;
     height: 100vh;
@@ -615,6 +751,10 @@
     grid-template-columns: 1fr 300px;
     overflow: hidden;
     background: #241914;
+  }
+
+  .interior-shell.sidebar-closed {
+    grid-template-columns: 1fr;
   }
 
   .room-stage {
@@ -635,11 +775,24 @@
     touch-action: none;
   }
 
+  .interactive-prop {
+    cursor: pointer;
+    transition: filter 0.14s ease;
+  }
+
+  .interactive-prop:hover {
+    filter: brightness(1.08);
+  }
+
   .placed-item {
+    cursor: pointer;
+  }
+
+  .placed-item.selected {
     cursor: grab;
   }
 
-  .placed-item:active {
+  .placed-item.selected:active {
     cursor: grabbing;
   }
 
@@ -686,14 +839,20 @@
     pointer-events: none;
   }
 
+  .top-right-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .top-pill {
     pointer-events: auto;
     border: 2px solid rgba(255, 255, 255, 0.78);
     background: rgba(20, 24, 52, 0.82);
     color: #ffffff;
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 700;
-    padding: 8px 16px;
+    padding: 8px 15px;
     border-radius: 999px;
     cursor: pointer;
     backdrop-filter: blur(8px);
@@ -856,6 +1015,10 @@
       grid-template-rows: 54dvh 46dvh;
     }
 
+    .interior-shell.sidebar-closed {
+      grid-template-rows: 1fr;
+    }
+
     .sidebar {
       border-left: none;
       border-top: 3px solid #d6bfa6;
@@ -880,14 +1043,14 @@
     }
 
     .top-pill {
-      font-size: 0.78rem;
-      padding: 7px 12px;
+      font-size: 0.74rem;
+      padding: 6px 11px;
     }
 
     .room-top-bar {
       top: 10px;
       left: 10px;
-      right: 54px;
+      right: 10px;
     }
   }
 </style>
