@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import type gsap from 'gsap';
   import AnimationStage from './components/AnimationStage.svelte';
   import HouseInterior from './components/HouseInterior.svelte';
+  import { christmasMusic } from './lib/christmasMusic';
 
   let timeline: gsap.core.Timeline | undefined = $state();
   let hasStarted = $state(false);
   let hasFinished = $state(false);
   let isInsideHouse = $state(false);
+  let isMuted = $state(false);
 
   function handleTimelineReady(tl: gsap.core.Timeline) {
     timeline = tl;
@@ -24,6 +27,9 @@
     if (!timeline) return;
     hasStarted = true;
     hasFinished = false;
+    if (!isMuted) {
+      christmasMusic.start();
+    }
     timeline.play(0);
   }
 
@@ -32,6 +38,9 @@
     isInsideHouse = false;
     hasStarted = true;
     hasFinished = false;
+    if (!isMuted) {
+      christmasMusic.start();
+    }
     timeline.restart();
   }
 
@@ -41,14 +50,35 @@
 
   function handleEnterHouse() {
     isInsideHouse = true;
+    if (!isMuted) {
+      christmasMusic.start();
+    }
   }
 
   function handleBackOutside() {
     isInsideHouse = false;
   }
+
+  function handleToggleMusic() {
+    isMuted = christmasMusic.toggleMute();
+  }
+
+  onDestroy(() => {
+    christmasMusic.stop();
+  });
 </script>
 
 <main class="viewport">
+  <!-- Floating Instrumental Jingle Bells Music Toggle -->
+  <button
+    class="music-btn"
+    onclick={handleToggleMusic}
+    aria-label={isMuted ? 'Unmute Christmas music' : 'Mute Christmas music'}
+    title={isMuted ? 'Unmute Jingle Bells music' : 'Mute Jingle Bells music'}
+  >
+    {isMuted ? '🔇' : '🔊'}
+  </button>
+
   <!-- Keep AnimationStage mounted so returning outside restores the landed North Pole scene cleanly -->
   <div class={['scene-layer', { hidden: isInsideHouse }]}>
     <AnimationStage
@@ -74,9 +104,52 @@
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     margin: 0;
     padding: 0;
     overflow: hidden;
+    background: #0b1026;
+  }
+
+  .music-btn {
+    position: fixed;
+    bottom: 16px;
+    left: 16px;
+    z-index: 60;
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.78);
+    background: rgba(20, 24, 52, 0.82);
+    color: #ffffff;
+    font-size: 1.05rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    transition: transform 0.14s ease, background 0.16s ease;
+  }
+
+  .music-btn:hover {
+    background: #d9383a;
+    transform: scale(1.06);
+  }
+
+  @media (max-width: 860px) {
+    .music-btn {
+      top: 10px;
+      bottom: auto;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 34px;
+      height: 34px;
+      font-size: 0.9rem;
+    }
+
+    .music-btn:hover {
+      transform: translateX(-50%) scale(1.06);
+    }
   }
 
   .scene-layer {

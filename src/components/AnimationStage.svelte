@@ -52,7 +52,7 @@
     bind:this={svgEl}
     class="stage-svg"
     viewBox="0 0 1280 720"
-    preserveAspectRatio="xMidYMid slice"
+    preserveAspectRatio="xMidYMid meet"
     role="img"
     aria-label="Christmas animation of a bean astronaut boarding a reindeer sleigh on a sunny day, flying through space, and landing at a snowy 2-storey gingerbread house where Santa waves hello"
   >
@@ -84,14 +84,24 @@
     position: relative;
     width: 100vw;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
-    background: #bfe7fa;
+    background: #0b1026;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .stage-svg {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  @media (min-aspect-ratio: 16/9) {
+    .stage-svg {
+      object-fit: cover;
+    }
   }
 
   .stage-overlay {

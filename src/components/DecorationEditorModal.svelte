@@ -539,4 +539,31 @@
   .save-btn:hover {
     background: #186443;
   }
+
+  @media (max-width: 680px) {
+    .modal-card {
+      max-height: 94dvh;
+    }
+
+    .modal-body {
+      grid-template-columns: 1fr;
+      overflow-y: auto;
+      padding: 16px;
+      gap: 16px;
+      justify-items: center;
+    }
+
+    .canvas-panel {
+      width: 220px;
+      height: 220px;
+    }
+
+    .tools-panel {
+      width: 100%;
+    }
+
+    .palette-grid {
+      grid-template-columns: repeat(7, 1fr);
+    }
+  }
 </style>

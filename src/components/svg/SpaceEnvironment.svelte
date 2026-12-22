@@ -111,13 +111,61 @@
   ];
 </script>
 
+<!-- Depth & Atmospheric Lighting Gradients for Exterior Scenes -->
+<defs>
+  <linearGradient id="ext-day-sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#69C2F2" />
+    <stop offset="56%" stop-color="#BCE6FC" />
+    <stop offset="100%" stop-color="#FFF5DC" />
+  </linearGradient>
+  <radialGradient id="ext-sun-halo" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFF4B8" stop-opacity="0.7" />
+    <stop offset="55%" stop-color="#FFD43B" stop-opacity="0.22" />
+    <stop offset="100%" stop-color="#FFD43B" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="ext-hill-far" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#9BD3A8" />
+    <stop offset="100%" stop-color="#7BB98A" />
+  </linearGradient>
+  <linearGradient id="ext-hill-near" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#84C490" />
+    <stop offset="100%" stop-color="#62A370" />
+  </linearGradient>
+  <linearGradient id="ext-space-bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#0B0F26" />
+    <stop offset="52%" stop-color="#171E47" />
+    <stop offset="100%" stop-color="#0C112B" />
+  </linearGradient>
+  <linearGradient id="ext-winter-sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#081028" />
+    <stop offset="52%" stop-color="#13254D" />
+    <stop offset="100%" stop-color="#223E6E" />
+  </linearGradient>
+  <radialGradient id="ext-moon-glow" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFF8D6" stop-opacity="0.45" />
+    <stop offset="55%" stop-color="#FFF6CC" stop-opacity="0.14" />
+    <stop offset="100%" stop-color="#FFF6CC" stop-opacity="0" />
+  </radialGradient>
+  <linearGradient id="ext-mtn-grad" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#284273" />
+    <stop offset="100%" stop-color="#142447" />
+  </linearGradient>
+  <linearGradient id="ext-snow-ground" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="#FFFFFF" />
+    <stop offset="35%" stop-color="#EAF3FC" />
+    <stop offset="100%" stop-color="#C8DCF0" />
+  </linearGradient>
+  <radialGradient id="ext-house-warmth" cx="50%" cy="50%" r="50%">
+    <stop offset="0%" stop-color="#FFD166" stop-opacity="0.34" />
+    <stop offset="100%" stop-color="#FFD166" stop-opacity="0" />
+  </radialGradient>
+</defs>
+
 <!-- 1. Sky Layers -->
 <g id="sky-layers">
-  <!-- Sunny daytime departure sky -->
+  <!-- Sunny daytime departure sky with rich atmospheric gradient -->
   <g id="sky-day">
-    <rect x="0" y="0" width="1280" height="720" fill="#BFE7FA" />
-    <rect x="0" y="380" width="1280" height="340" fill="#DDF3FC" />
-    <rect x="0" y="510" width="1280" height="210" fill="#F2FAFE" />
+    <rect x="0" y="0" width="1280" height="720" fill="url(#ext-day-sky)" />
   </g>
 
   <!-- Twilight atmospheric transition layer -->
@@ -126,38 +174,37 @@
     <rect x="0" y="440" width="1280" height="280" fill="#9F86C0" opacity="0.55" />
   </g>
 
-  <!-- Deep space velvety flat navy -->
+  <!-- Deep space velvety navy with cosmic depth -->
   <g id="sky-space" opacity="0">
-    <rect x="0" y="0" width="1280" height="720" fill="#141834" />
-    <ellipse cx="320" cy="210" rx="340" ry="110" fill="#1E2552" opacity="0.65" />
-    <ellipse cx="980" cy="520" rx="380" ry="130" fill="#232254" opacity="0.55" />
+    <rect x="0" y="0" width="1280" height="720" fill="url(#ext-space-bg)" />
+    <ellipse cx="320" cy="210" rx="380" ry="130" fill="#2A3475" opacity="0.45" />
+    <ellipse cx="980" cy="520" rx="420" ry="145" fill="#32286E" opacity="0.4" />
   </g>
 
   <!-- Snowy winter night sky with glowing Full Moon (North Pole landing) -->
   <g id="sky-winter-night" opacity="0">
-    <rect x="0" y="0" width="1280" height="720" fill="#0F1B3D" />
+    <rect x="0" y="0" width="1280" height="720" fill="url(#ext-winter-sky)" />
     <path
       d="M -40 210 Q 280 120 620 190 T 1320 150 L 1320 260 Q 940 280 580 230 T -40 280 Z"
-      fill="#1E4E68"
-      opacity="0.38"
+      fill="#266E73"
+      opacity="0.32"
     />
     <path
       d="M -40 250 Q 340 185 720 235 T 1320 205 L 1320 295 Q 920 310 520 270 T -40 315 Z"
-      fill="#266E73"
-      opacity="0.25"
+      fill="#38A3A5"
+      opacity="0.18"
     />
     {#each winterNightStars as s}
       <circle class="winter-star" cx={s.x} cy={s.y} r={s.r} fill="#FFF8DC" opacity="0.85" />
     {/each}
-    <!-- Glowing Full Moon -->
+    <!-- Glowing Full Moon with volumetric radial halo -->
     <g id="full-moon" transform="translate(1065, 128)">
-      <circle cx="0" cy="0" r="96" fill="#FFF7D6" opacity="0.1" />
-      <circle cx="0" cy="0" r="76" fill="#FFF7D6" opacity="0.18" />
+      <circle cx="0" cy="0" r="155" fill="url(#ext-moon-glow)" />
       <circle cx="0" cy="0" r="58" fill="#FFF6CC" />
-      <circle cx="-18" cy="-14" r="11" fill="#F0E2A8" opacity="0.65" />
-      <circle cx="20" cy="12" r="14" fill="#F0E2A8" opacity="0.55" />
-      <circle cx="-6" cy="24" r="8" fill="#F0E2A8" opacity="0.6" />
-      <circle cx="14" cy="-22" r="6" fill="#F0E2A8" opacity="0.55" />
+      <circle cx="-18" cy="-14" r="11" fill="#E8D89B" opacity="0.65" />
+      <circle cx="20" cy="12" r="14" fill="#E8D89B" opacity="0.55" />
+      <circle cx="-6" cy="24" r="8" fill="#E8D89B" opacity="0.6" />
+      <circle cx="14" cy="-22" r="6" fill="#E8D89B" opacity="0.55" />
     </g>
   </g>
 </g>
@@ -225,8 +272,7 @@
 <!-- 3. Sunny Departure Meadow & Sun (pans off bottom-left on sleigh takeoff) -->
 <g id="launchpad-group">
   <g id="sun-group" transform="translate(1070, 128)">
-    <circle cx="0" cy="0" r="96" fill="#FFE066" opacity="0.22" />
-    <circle cx="0" cy="0" r="74" fill="#FFD43B" opacity="0.32" />
+    <circle cx="0" cy="0" r="165" fill="url(#ext-sun-halo)" />
     <g id="sun-rays">
       {#each sunRays as angle}
         <rect x="-5" y="-86" width="10" height="22" rx="5" fill="#FFCA3A" transform={`rotate(${angle})`} />
@@ -258,39 +304,41 @@
 
   <path
     d="M -40 580 Q 220 455 520 580 T 1120 565 T 1760 578 T 2420 568 L 2840 585 L 2840 740 L -40 740 Z"
-    fill="#B7DFB9"
+    fill="url(#ext-hill-far)"
   />
   <path
     d="M -40 592 Q 360 520 760 588 T 1560 580 T 2360 588 L 2840 584 L 2840 740 L -40 740 Z"
-    fill="#9ED1A5"
+    fill="url(#ext-hill-near)"
   />
 
-  <rect x="-40" y="568" width="2880" height="170" fill="#BFE0C1" />
-  <rect x="-40" y="568" width="2880" height="12" fill="#D2EBD3" />
+  <rect x="-40" y="568" width="2880" height="170" fill="url(#ext-hill-far)" />
+  <rect x="-40" y="568" width="2880" height="10" fill="#CBEAD0" opacity="0.65" />
 </g>
 
 <!-- 4. North Pole Snowy Landing World (glides in from right in Act 4) -->
 <g id="north-pole-group" transform="translate(1420, 0)" opacity="0">
-  <!-- Distant snowy mountain silhouettes -->
+  <!-- Distant snowy mountain silhouettes with atmospheric gradient -->
   <path
     d="M -60 568 L 130 385 L 290 540 L 470 360 L 660 545 L 860 390 L 1060 535 L 1220 415 L 1360 568 Z"
-    fill="#1E325C"
+    fill="url(#ext-mtn-grad)"
   />
   <path d="M 130 385 L 92 430 L 118 422 L 134 436 L 166 426 Z" fill="#C9DDF0" opacity="0.65" />
   <path d="M 470 360 L 424 415 L 456 404 L 478 422 L 516 408 Z" fill="#C9DDF0" opacity="0.65" />
   <path d="M 860 390 L 822 434 L 848 426 L 868 440 L 898 428 Z" fill="#C9DDF0" opacity="0.65" />
 
-  <!-- Soft rolling snowdrifts -->
+  <!-- Soft rolling snowdrifts with depth shading -->
   <path
     d="M -60 580 Q 240 495 560 565 T 1340 555 L 1340 740 L -60 740 Z"
-    fill="#D6E6F5"
+    fill="#C7DCF0"
   />
   <path
     d="M -60 590 Q 380 545 820 585 T 1340 578 L 1340 740 L -60 740 Z"
-    fill="#EAF3FC"
+    fill="#DFECF9"
   />
-  <rect x="-60" y="568" width="1400" height="170" fill="#F2F7FD" />
-  <rect x="-60" y="568" width="1400" height="12" fill="#FFFFFF" />
+  <rect x="-60" y="568" width="1400" height="170" fill="url(#ext-snow-ground)" />
+  <rect x="-60" y="568" width="1400" height="10" fill="#FFFFFF" opacity="0.85" />
+  <!-- Warm golden window light spill on the snow in front of the gingerbread house -->
+  <ellipse cx="295" cy="596" rx="220" ry="38" fill="url(#ext-house-warmth)" />
 
   <!-- Far-left Christmas Tree -->
   <g transform="translate(82, 568)">
