@@ -108,6 +108,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    overflow: hidden;
   }
 
   @media (min-aspect-ratio: 16/9) {

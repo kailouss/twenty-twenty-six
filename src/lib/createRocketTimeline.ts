@@ -210,7 +210,7 @@ export function createRocketTimeline(
     master.set('#stars-far', { x: 0 }, 0);
     master.set('#planets-mid', { x: 0 }, 0);
     master.set('#streaks-near', { x: 0 }, 0);
-    master.set('#launchpad-group', { x: 0, y: 0 }, 0);
+    master.set('#launchpad-group', { x: 0, y: 0, opacity: 1 }, 0);
     master.set('#north-pole-group', { x: 1420, y: 0, opacity: 0 }, 0);
     master.set('#snow-layer', { opacity: 0 }, 0);
     master.set('#santa-claus', { opacity: 0, y: -32, scale: 0.85, transformOrigin: '50% 100%' }, 0);
@@ -294,6 +294,7 @@ export function createRocketTimeline(
     master.to('#sleigh-group', { x: 420, y: 335, rotation: -14, duration: 1.3, ease: 'power2.inOut' }, 4.8);
     master.to('#sleigh-group', { x: 460, y: 350, rotation: 0, duration: 0.9, ease: 'power2.inOut' }, 6.1);
     master.to('#launchpad-group', { x: -1450, y: 340, duration: 2.1, ease: 'power2.in' }, 5.0);
+    master.to('#launchpad-group', { opacity: 0, duration: 0.7, ease: 'power1.in' }, 6.1);
 
     master.to('#sky-twilight', { opacity: 1, duration: 1.1, ease: 'sine.inOut' }, 5.3);
     master.to('#sky-space', { opacity: 1, duration: 1.3, ease: 'sine.inOut' }, 6.0);
