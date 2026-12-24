@@ -1,5 +1,6 @@
 <script lang="ts">
   import { WRAPPED_MONTHS, WRAPPED_SLIDES } from '../../lib/wrappedMonths';
+  import { MONTHLY_SONGS } from '../../lib/monthlyJingles';
   import { DEFAULT_CHARACTER, darkenHex, type CharacterConfig } from '../../lib/characterConfig';
 
   interface Props {
@@ -132,30 +133,40 @@
           />
         </g>
 
-        <!-- Month + Photo # + Year Wrapped footer caption -->
-        <rect x="-276" y="184" width="176" height="26" rx="13" fill={slide.accent} />
+        <!-- Month + Photo # + Song Title + Year Wrapped footer caption -->
+        <rect x="-276" y="184" width="166" height="26" rx="13" fill={slide.accent} />
         <text
-          x="-188"
+          x="-193"
           y="202"
           text-anchor="middle"
           fill="#FFFFFF"
-          font-size="13.5"
+          font-size="13"
           font-weight="800"
-          letter-spacing="1.2"
+          letter-spacing="1.1"
         >
           {slide.month} · {slide.photoNum}/2
         </text>
         <text
-          x="272"
-          y="203"
+          x="-98"
+          y="202"
+          text-anchor="start"
+          fill="#1E2538"
+          font-size="12.5"
+          font-weight="700"
+          opacity="0.82"
+        >
+          ♪ {MONTHLY_SONGS[slide.monthIndex].title} — {MONTHLY_SONGS[slide.monthIndex].artist}
+        </text>
+        <text
+          x="276"
+          y="202"
           text-anchor="end"
           fill="#141834"
-          font-size="15"
+          font-size="13"
           font-weight="800"
-          letter-spacing="1.2"
-          opacity="0.72"
+          opacity="0.65"
         >
-          {slide.year} · {String(i + 1).padStart(2, '0')} / 24
+          {String(i + 1).padStart(2, '0')}/24
         </text>
       </g>
     {/each}

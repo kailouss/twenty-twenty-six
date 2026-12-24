@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { WRAPPED_SLIDES } from './wrappedMonths';
+import { christmasMusic } from './christmasMusic';
 
 export const TOTAL_DURATION = 38.5;
 
@@ -364,9 +365,10 @@ export function createRocketTimeline(
       const gazeY = -96 + Math.round(Math.abs(normX) * 6);
       const gazeTilt = Math.round(normX * 8);
 
-      // Highlight current month pill on the 12-segment Wrapped progress bar
+      // Highlight current month pill & trigger that month's 2-second jingle tune!
       if (slide.photoNum === 1) {
         master.to(dotSel, { fill: slide.accent, opacity: 1, duration: 0.2 }, startT);
+        master.call(() => christmasMusic.playMonthlyJingle(slide.monthIndex), undefined, startT);
       }
 
       if (i === 0) {
@@ -412,8 +414,9 @@ export function createRocketTimeline(
       }
     });
 
-    // Exit Wrapped Showcase right after December 02's 1 second (t = 32.0s) with matching zoom-out blur!
+    // Exit Wrapped Showcase right after December 02's 1 second (t = 32.0s) with matching zoom-out blur & resume Christmas BG music!
     const SHOWCASE_END = SHOWCASE_START + WRAPPED_SLIDES.length * SLIDE_DURATION; // 32.0s
+    master.call(() => christmasMusic.resumeBg(), undefined, SHOWCASE_END);
     master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
     master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_END - 0.04);
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);

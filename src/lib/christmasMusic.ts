@@ -1,9 +1,8 @@
+import { MONTHLY_SONGS } from './monthlyJingles';
+
 /**
- * Upbeat 184 BPM Instrumental Christmas Jingle Medley (no voice / no lyrics!):
- *   1. Jingle Bells
- *   2. Deck the Halls
- *   3. We Wish You a Merry Christmas
- * Played on layered glockenspiel/celesta bells, warm chime bass, and crisp rhythmic sleigh bells.
+ * Upbeat 184 BPM Instrumental Christmas Jingle Medley + 12 Monthly 2-Second Jingle Hooks
+ * (pure instrumental glockenspiel/celesta + sleigh bells, zero voice).
  */
 
 const NOTE: Record<string, number> = {
@@ -11,6 +10,7 @@ const NOTE: Record<string, number> = {
   D4: 293.66,
   E4: 329.63,
   F4: 349.23,
+  'F#4': 369.99,
   G4: 392.0,
   A4: 440.0,
   B4: 493.88,
@@ -18,8 +18,12 @@ const NOTE: Record<string, number> = {
   D5: 587.33,
   E5: 659.25,
   F5: 698.46,
+  'F#5': 739.99,
   G5: 783.99,
   A5: 880.0,
+  B5: 987.77,
+  C6: 1046.5,
+  D6: 1174.66,
 };
 
 interface MelodyNote {
@@ -30,7 +34,7 @@ interface MelodyNote {
 }
 
 const CHRISTMAS_MEDLEY: MelodyNote[] = [
-  // ===== 1. JINGLE BELLS (energetic chorus) =====
+  // ===== 1. JINGLE BELLS =====
   { note: 'E5', beats: 1, bass: 'C4', jingle: true },
   { note: 'E5', beats: 1, jingle: true },
   { note: 'E5', beats: 2, bass: 'G4', jingle: true },
@@ -113,12 +117,12 @@ const CHRISTMAS_MEDLEY: MelodyNote[] = [
 class ChristmasMusicPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
-  private isPlaying = false;
+  private isPlayingBg = false;
   private isMuted = false;
   private timerId: number | null = null;
   private stepIndex = 0;
   private nextNoteTime = 0;
-  private readonly beatSeconds = 60 / 184; // lively, upbeat 184 BPM!
+  private readonly beatSeconds = 60 / 184;
 
   private ensureContext() {
     if (!this.ctx) {
@@ -138,7 +142,6 @@ class ChristmasMusicPlayer {
   private playBellTone(freq: number, time: number, duration: number, volume = 0.3) {
     if (!this.ctx || !this.masterGain) return;
 
-    // Bright glockenspiel + celesta chime (fundamental + sparkling 2nd & 3rd harmonics)
     const osc1 = this.ctx.createOscillator();
     const osc2 = this.ctx.createOscillator();
     const osc3 = this.ctx.createOscillator();
@@ -204,7 +207,7 @@ class ChristmasMusicPlayer {
   }
 
   private schedule = () => {
-    if (!this.isPlaying || !this.ctx) return;
+    if (!this.isPlayingBg || !this.ctx) return;
 
     while (this.nextNoteTime < this.ctx.currentTime + 0.25) {
       const entry = CHRISTMAS_MEDLEY[this.stepIndex];
@@ -227,18 +230,63 @@ class ChristmasMusicPlayer {
     this.timerId = window.setTimeout(this.schedule, 65);
   };
 
+  /** Plays the continuous upbeat Christmas medley (departure, landing, inside house) */
   start() {
     this.ensureContext();
-    if (this.isPlaying || !this.ctx) return;
-    this.isPlaying = true;
+    if (this.isPlayingBg || !this.ctx) return;
+    this.isPlayingBg = true;
     this.stepIndex = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.05;
     this.schedule();
   }
 
+  /** Pauses background medley cleanly while a 2-second monthly Wrapped jingle plays */
+  pauseBg() {
+    this.isPlayingBg = false;
+    if (this.timerId !== null) {
+      window.clearTimeout(this.timerId);
+      this.timerId = null;
+    }
+  }
+
+  /** Resumes background Christmas medley after December finishes */
+  resumeBg() {
+    if (this.isMuted) return;
+    this.start();
+  }
+
+  /** Plays the 2-second jingle-bell instrumental motif for the given month (0..11) */
+  playMonthlyJingle(monthIndex: number) {
+    if (this.isMuted) return;
+    this.ensureContext();
+    if (!this.ctx) return;
+
+    const song = MONTHLY_SONGS[monthIndex];
+    if (!song) return;
+
+    this.pauseBg();
+
+    const beatSec = 60 / song.bpm;
+    let t = this.ctx.currentTime + 0.03;
+
+    for (const step of song.notes) {
+      const dur = step.beats * beatSec;
+      if (step.note && NOTE[step.note]) {
+        this.playBellTone(NOTE[step.note], t, dur, 0.36);
+      }
+      if (step.bass && NOTE[step.bass]) {
+        this.playBellTone(NOTE[step.bass], t, dur * 1.4, 0.16);
+        this.playSleighJingle(t, true);
+      } else {
+        this.playSleighJingle(t, false);
+      }
+      t += dur;
+    }
+  }
+
   toggleMute(): boolean {
     this.isMuted = !this.isMuted;
-    if (!this.isPlaying && !this.isMuted) {
+    if (!this.isPlayingBg && !this.isMuted) {
       this.start();
     }
     if (this.masterGain && this.ctx) {
@@ -252,11 +300,7 @@ class ChristmasMusicPlayer {
   }
 
   stop() {
-    this.isPlaying = false;
-    if (this.timerId !== null) {
-      window.clearTimeout(this.timerId);
-      this.timerId = null;
-    }
+    this.pauseBg();
   }
 }
 
