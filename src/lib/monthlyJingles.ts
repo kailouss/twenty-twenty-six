@@ -76,46 +76,60 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 3. MARCH — Golden (HUNTR/X) — transcribed directly from Image 3 (G Major / E Minor) + chorus continuation ("Gonna be, gonna be golden")
-  // Pickup triplet: D5(.33), D5(.33), G5(.34) |
-  // Bar 1: G5(1), G5(1), G5(.75), D5(.25), D5(.75), F#5(.25) |
-  // Bar 2: F#5(1), D5(1), 6-tuplet: F#5, F#5, F#5, F#5, E5, E5 (.333 each) |
-  // Bar 3: E5(.5), D5(.5), rest(.25), F#5(.25), F#5(.25), F#5(.25), F#5(.25), E5(.25), E5(.25), E5(.25), D5(.5) [12.25 beats @ 124 BPM = 5.93s]
+  // 3. MARCH — Golden Hour (JVKE) — transcribed directly from uploaded score (E Major, 6/8, ♩. = 64 -> 8th-note BPM = 192)
+  // Full 6 bars = 11.25s (> 6.0s), so cut cleanly at 3 full bars (18.0 eighth-note beats = 5.625s):
+  // Bar 1 (A):   [F#5, G#5, B5, C#6, B5, G#5] × 2
+  // Bar 2 (A):   [F#5, G#5, B5, C#6, B5, G#5] × 2
+  // Bar 3 (G#m): [E5,  G#5, B5, C#6, B5, G#5] × 2
   {
     monthIndex: 2,
     month: 'MARCH',
-    title: 'Golden',
-    artist: 'HUNTR/X',
-    bpm: 124,
+    title: 'Golden Hour',
+    artist: 'JVKE',
+    bpm: 192,
     notes: [
-      { note: 'D5', beats: 0.33, jingle: true },
-      { note: 'D5', beats: 0.33 },
-      { note: 'G5', beats: 0.34 },
-      { note: 'G5', beats: 1.0, bass: 'E4', jingle: true },
-      { note: 'G5', beats: 1.0 },
-      { note: 'G5', beats: 0.75, jingle: true },
-      { note: 'D5', beats: 0.25 },
-      { note: 'D5', beats: 0.75 },
-      { note: 'F#5', beats: 0.25 },
-      { note: 'F#5', beats: 1.0, bass: 'D4', jingle: true },
-      { note: 'D5', beats: 1.0 },
-      { note: 'F#5', beats: 0.33 },
-      { note: 'F#5', beats: 0.33 },
-      { note: 'F#5', beats: 0.34 },
-      { note: 'F#5', beats: 0.33 },
-      { note: 'E5', beats: 0.33 },
-      { note: 'E5', beats: 0.34 },
-      { note: 'E5', beats: 0.5, bass: 'G4', jingle: true },
-      { note: 'D5', beats: 0.5 },
-      { note: null, beats: 0.25 },
-      { note: 'F#5', beats: 0.25, bass: 'D4', jingle: true },
-      { note: 'F#5', beats: 0.25 },
-      { note: 'F#5', beats: 0.25 },
-      { note: 'F#5', beats: 0.25 },
-      { note: 'E5', beats: 0.25 },
-      { note: 'E5', beats: 0.25 },
-      { note: 'E5', beats: 0.25 },
-      { note: 'D5', beats: 0.5, bass: 'E4', jingle: true },
+      // Bar 1 (A) — Beat 1
+      { note: 'F#5', beats: 0.5, bass: 'A4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
+      // Bar 1 (A) — Beat 2
+      { note: 'F#5', beats: 0.5, bass: 'A4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
+      // Bar 2 (A) — Beat 1
+      { note: 'F#5', beats: 0.5, bass: 'A4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
+      // Bar 2 (A) — Beat 2
+      { note: 'F#5', beats: 0.5, bass: 'A4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
+      // Bar 3 (G#m) — Beat 1
+      { note: 'E5', beats: 0.5, bass: 'G#4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
+      // Bar 3 (G#m) — Beat 2
+      { note: 'E5', beats: 0.5, bass: 'G#4', jingle: true },
+      { note: 'G#5', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'C#6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G#5', beats: 0.5 },
     ],
   },
 
@@ -230,29 +244,46 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 8. AUGUST — Ain't in LA (Adéla) — transcribed directly from Image 7
-  // "En-joy the ride | I | know that you might wan-na es-cape" [+1 octave for crisp bell clarity]
+  // 8. AUGUST — Golden (HUNTR/X) — moved from March (G Major / E Minor) + chorus continuation ("Gonna be, gonna be golden")
+  // Pickup triplet: D5(.33), D5(.33), G5(.34) |
+  // Bar 1: G5(1), G5(1), G5(.75), D5(.25), D5(.75), F#5(.25) |
+  // Bar 2: F#5(1), D5(1), 6-tuplet: F#5, F#5, F#5, F#5, E5, E5 (.333 each) |
+  // Bar 3: E5(.5), D5(.5), rest(.25), F#5(.25), F#5(.25), F#5(.25), F#5(.25), E5(.25), E5(.25), E5(.25), D5(.5) [12.25 beats @ 124 BPM = 5.93s]
   {
     monthIndex: 7,
     month: 'AUGUST',
-    title: "Ain't in LA",
-    artist: 'Adéla',
-    bpm: 140,
+    title: 'Golden',
+    artist: 'HUNTR/X',
+    bpm: 124,
     notes: [
-      { note: 'G5', beats: 1.0, bass: 'C4', jingle: true },
-      { note: 'B5', beats: 1.0 },
-      { note: 'C6', beats: 0.5 },
-      { note: 'G5', beats: 3.5, bass: 'G4', jingle: true },
-      { note: null, beats: 0.5 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'A5', beats: 0.5, bass: 'A4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.5 },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.5 },
-      { note: 'G5', beats: 2.5, bass: 'C4', jingle: true },
+      { note: 'D5', beats: 0.33, jingle: true },
+      { note: 'D5', beats: 0.33 },
+      { note: 'G5', beats: 0.34 },
+      { note: 'G5', beats: 1.0, bass: 'E4', jingle: true },
+      { note: 'G5', beats: 1.0 },
+      { note: 'G5', beats: 0.75, jingle: true },
+      { note: 'D5', beats: 0.25 },
+      { note: 'D5', beats: 0.75 },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 1.0, bass: 'D4', jingle: true },
+      { note: 'D5', beats: 1.0 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'F#5', beats: 0.34 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'E5', beats: 0.33 },
+      { note: 'E5', beats: 0.34 },
+      { note: 'E5', beats: 0.5, bass: 'G4', jingle: true },
+      { note: 'D5', beats: 0.5 },
+      { note: null, beats: 0.25 },
+      { note: 'F#5', beats: 0.25, bass: 'D4', jingle: true },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'D5', beats: 0.5, bass: 'E4', jingle: true },
     ],
   },
 
