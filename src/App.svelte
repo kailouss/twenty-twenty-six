@@ -126,7 +126,7 @@
 
   {#if isInsideHouse}
     <div class="scene-layer interior-enter">
-      <HouseInterior playerName={character.name} onBackOutside={handleBackOutside} />
+      <HouseInterior {character} onBackOutside={handleBackOutside} />
     </div>
   {/if}
 </main>

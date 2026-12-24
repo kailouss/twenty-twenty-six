@@ -72,8 +72,34 @@
       {/if}
 
       <!-- Chosen Accessory -->
-      {#if character.accessory === 'tuft'}
-        <path d="M -14 -42 L -8 -62 L -1 -48 L 5 -66 L 12 -46 L 19 -58 L 16 -40 Z" fill="#EB5E3C" />
+      {#if character.accessory === 'crown'}
+        <g transform="translate(0, -43)">
+          <path
+            d="M -20 4 L -24 -16 L -10 -6 L 0 -22 L 10 -6 L 24 -16 L 20 4 Z"
+            fill="#F7C143"
+            stroke="#C98A1C"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <rect x="-20" y="0" width="40" height="7" rx="3" fill="#E5A924" />
+          <circle cx="-24" cy="-17" r="3" fill="#FFE680" />
+          <circle cx="0" cy="-23" r="3.5" fill="#FFE680" />
+          <circle cx="24" cy="-17" r="3" fill="#FFE680" />
+          <circle cx="0" cy="-4" r="3.2" fill="#E63946" />
+          <circle cx="-11" cy="-2" r="2.3" fill="#2EA8E6" />
+          <circle cx="11" cy="-2" r="2.3" fill="#06D6A0" />
+        </g>
+      {:else if character.accessory === 'flower'}
+        <g transform="translate(12, -46) rotate(12)">
+          <ellipse cx="-12" cy="8" rx="8" ry="4" transform="rotate(-24 -12 8)" fill="#2D9B5E" />
+          <ellipse cx="12" cy="8" rx="8" ry="4" transform="rotate(24 12 8)" fill="#2D9B5E" />
+          <circle cx="0" cy="-10" r="7.5" fill="#FF8FAB" />
+          <circle cx="9.5" cy="-3" r="7.5" fill="#FF8FAB" />
+          <circle cx="6" cy="8" r="7.5" fill="#FF8FAB" />
+          <circle cx="-6" cy="8" r="7.5" fill="#FF8FAB" />
+          <circle cx="-9.5" cy="-3" r="7.5" fill="#FF8FAB" />
+          <circle cx="0" cy="0" r="6" fill="#FFD166" />
+        </g>
       {:else if character.accessory === 'santa-hat'}
         <g transform="translate(0, -44) rotate(-6)">
           <path d="M -22 4 C -16 -22, 6 -28, 26 -10 C 16 -12, 8 -8, 16 4 Z" fill="#D9383A" />

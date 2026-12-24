@@ -1,5 +1,12 @@
 export type CharacterShape = 'bean' | 'fluffy' | 'pill';
-export type CharacterAccessory = 'tuft' | 'santa-hat' | 'antlers' | 'beanie' | 'antennae' | 'none';
+export type CharacterAccessory =
+  | 'crown'
+  | 'flower'
+  | 'santa-hat'
+  | 'antlers'
+  | 'beanie'
+  | 'antennae'
+  | 'none';
 
 export interface CharacterConfig {
   name: string;
@@ -24,7 +31,7 @@ export const DEFAULT_CHARACTER: CharacterConfig = {
   name: '',
   color: '#2EA8E6',
   shape: 'bean',
-  accessory: 'tuft',
+  accessory: 'crown',
 };
 
 /** Darkens a hex color by `amount` (0..1) for flat shading & back limbs */

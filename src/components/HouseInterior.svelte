@@ -9,14 +9,20 @@
   import DecorationEditorModal from './DecorationEditorModal.svelte';
   import RoomPreviewModal from './RoomPreviewModal.svelte';
   import IllustratedPineTree from './svg/IllustratedPineTree.svelte';
-  import { formatMerryChristmas } from '../lib/characterConfig';
+  import {
+    DEFAULT_CHARACTER,
+    darkenHex,
+    formatMerryChristmas,
+    type CharacterConfig,
+  } from '../lib/characterConfig';
 
   interface Props {
-    playerName?: string;
+    character?: CharacterConfig;
     onBackOutside: () => void;
   }
 
-  let { playerName = '', onBackOutside }: Props = $props();
+  let { character = DEFAULT_CHARACTER, onBackOutside }: Props = $props();
+  let charDarkColor = $derived(darkenHex(character.color, 0.22));
 
   let catalog = $state<DecorationTemplate[]>(
     INITIAL_DECORATIONS.map((d) => ({
@@ -238,6 +244,8 @@
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     clone.setAttribute('width', '1920');
     clone.setAttribute('height', '1080');
+    // Reveal the foreground selfie character ONLY on the preview & saved screenshot!
+    clone.querySelector('#screenshot-selfie-character')?.setAttribute('display', 'inline');
 
     const serialized = new XMLSerializer().serializeToString(clone);
     const svgBlob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
@@ -255,7 +263,7 @@
         ctx.drawImage(img, 0, 0, 1920, 1080);
 
         // Stamp personalized "MERRY CHRISTMAS (NAME)" festive banner on saved screenshot!
-        const bannerText = formatMerryChristmas(playerName);
+        const bannerText = formatMerryChristmas(character.name);
         ctx.save();
         ctx.font = '900 58px system-ui, -apple-system, Segoe UI, sans-serif';
         ctx.textAlign = 'center';
@@ -711,6 +719,140 @@
           </g>
         {/if}
       {/each}
+
+      <!-- ======================== SCREENSHOT SELFIE CHARACTER (SHOWN ONLY IN PREVIEW / SAVED PHOTO) ======================== -->
+      <g
+        id="screenshot-selfie-character"
+        display="none"
+        transform="translate(1075, 648) rotate(-8) scale(3.3)"
+        pointer-events="none"
+      >
+        <!-- Soft dark foreground drop shadow so the selfie pops off the room -->
+        <ellipse cx="4" cy="4" rx="34" ry="44" fill="#141834" opacity="0.24" />
+
+        <!-- Back arm extended off-frame as if holding the camera for the selfie -->
+        <path
+          d="M 24 0 Q 44 12 62 32"
+          fill="none"
+          stroke={charDarkColor}
+          stroke-width="6"
+          stroke-linecap="round"
+        />
+
+        <!-- Cheerful waving / peace-sign front arm -->
+        <g transform="translate(-26, -2)">
+          <path
+            d="M 0 0 Q -18 -8 -24 -26"
+            fill="none"
+            stroke={character.color}
+            stroke-width="5.5"
+            stroke-linecap="round"
+          />
+          <!-- Cute little peace-sign fingers -->
+          <path
+            d="M -24 -26 L -29 -36 M -24 -26 L -19 -36"
+            fill="none"
+            stroke={character.color}
+            stroke-width="3.6"
+            stroke-linecap="round"
+          />
+        </g>
+
+        <!-- Customized Body Shape -->
+        {#if character.shape === 'fluffy'}
+          <path
+            d="M 0 -46 C 14 -50, 22 -42, 28 -30 C 38 -24, 38 -10, 33 2 C 38 14, 30 28, 18 30 C 8 36, -8 36, -18 30 C -30 28, -38 14, -33 2 C -38 -10, -38 -24, -28 -30 C -22 -42, -14 -50, 0 -46 Z"
+            fill={character.color}
+            stroke="#FFFFFF"
+            stroke-width="1.6"
+          />
+        {:else if character.shape === 'pill'}
+          <rect x="-28" y="-44" width="56" height="76" rx="28" fill={character.color} stroke="#FFFFFF" stroke-width="1.6" />
+        {:else}
+          <path
+            d="M 0 -46 C 23 -46, 31 -22, 31 2 C 31 24, 18 32, 0 32 C -18 32, -31 24, -31 2 C -31 -22, -23 -46, 0 -46 Z"
+            fill={character.color}
+            stroke="#FFFFFF"
+            stroke-width="1.6"
+          />
+          <path
+            d="M -25 -12 C -29 2, -26 24, -4 31 C -18 30, -31 22, -31 2 C -31 -12, -28 -25, -21 -34 C -24 -26, -24 -19, -25 -12 Z"
+            fill={charDarkColor}
+            opacity="0.4"
+          />
+        {/if}
+
+        <!-- Customized Head Accessory -->
+        {#if character.accessory === 'crown'}
+          <g transform="translate(0, -43)">
+            <path
+              d="M -20 4 L -24 -16 L -10 -6 L 0 -22 L 10 -6 L 24 -16 L 20 4 Z"
+              fill="#F7C143"
+              stroke="#C98A1C"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+            <rect x="-20" y="0" width="40" height="7" rx="3" fill="#E5A924" />
+            <circle cx="-24" cy="-17" r="3" fill="#FFE680" />
+            <circle cx="0" cy="-23" r="3.5" fill="#FFE680" />
+            <circle cx="24" cy="-17" r="3" fill="#FFE680" />
+            <circle cx="0" cy="-4" r="3.2" fill="#E63946" />
+            <circle cx="-11" cy="-2" r="2.3" fill="#2EA8E6" />
+            <circle cx="11" cy="-2" r="2.3" fill="#06D6A0" />
+          </g>
+        {:else if character.accessory === 'flower'}
+          <g transform="translate(12, -46) rotate(12)">
+            <ellipse cx="-12" cy="8" rx="8" ry="4" transform="rotate(-24 -12 8)" fill="#2D9B5E" />
+            <ellipse cx="12" cy="8" rx="8" ry="4" transform="rotate(24 12 8)" fill="#2D9B5E" />
+            <circle cx="0" cy="-10" r="7.5" fill="#FF8FAB" />
+            <circle cx="9.5" cy="-3" r="7.5" fill="#FF8FAB" />
+            <circle cx="6" cy="8" r="7.5" fill="#FF8FAB" />
+            <circle cx="-6" cy="8" r="7.5" fill="#FF8FAB" />
+            <circle cx="-9.5" cy="-3" r="7.5" fill="#FF8FAB" />
+            <circle cx="0" cy="0" r="6" fill="#FFD166" />
+          </g>
+        {:else if character.accessory === 'santa-hat'}
+          <g transform="translate(0, -44) rotate(-6)">
+            <path d="M -22 4 C -16 -22, 6 -28, 26 -10 C 16 -12, 8 -8, 16 4 Z" fill="#D9383A" />
+            <rect x="-24" y="0" width="46" height="10" rx="5" fill="#FFFFFF" />
+            <circle cx="27" cy="-9" r="6.5" fill="#FFFFFF" />
+          </g>
+        {:else if character.accessory === 'antlers'}
+          <g stroke="#7D421F" stroke-width="4" stroke-linecap="round" fill="none">
+            <path d="M -14 -42 L -22 -66 M -18 -54 L -29 -57 M -19 -56 L -12 -64" />
+            <path d="M 14 -42 L 22 -66 M 18 -54 L 29 -57 M 19 -56 L 12 -64" />
+          </g>
+        {:else if character.accessory === 'beanie'}
+          <g transform="translate(0, -40)">
+            <path d="M -27 4 C -27 -18, 27 -18, 27 4 Z" fill="#8C6249" />
+            <rect x="-28" y="-2" width="56" height="10" rx="5" fill="#FFFDF7" />
+            <circle cx="0" cy="-16" r="6" fill="#FFFDF7" />
+          </g>
+        {:else if character.accessory === 'antennae'}
+          <g stroke={charDarkColor} stroke-width="4" stroke-linecap="round">
+            <line x1="-12" y1="-42" x2="-18" y2="-58" />
+            <line x1="12" y1="-42" x2="18" y2="-58" />
+          </g>
+          <circle cx="-18" cy="-60" r="5.5" fill={character.color} />
+          <circle cx="18" cy="-60" r="5.5" fill={character.color} />
+        {/if}
+
+        <!-- Happy Selfie Face (smiling with rosy cheeks!) -->
+        <g transform="translate(-2, -14)">
+          <ellipse cx="-9" cy="-4" rx="3.8" ry="6" fill="#1A1A1A" />
+          <ellipse cx="9" cy="-4" rx="3.8" ry="6" fill="#1A1A1A" />
+          <circle cx="-7.6" cy="-6.2" r="1.3" fill="#FFFFFF" />
+          <circle cx="10.4" cy="-6.2" r="1.3" fill="#FFFFFF" />
+          <ellipse cx="-16" cy="4" rx="4.5" ry="2.5" fill="#FF8FAB" opacity="0.65" />
+          <ellipse cx="16" cy="4" rx="4.5" ry="2.5" fill="#FF8FAB" opacity="0.65" />
+          <path d="M -12 6 L 12 6 C 11 19, -11 19, -12 6 Z" fill="#1A1A1A" />
+          <path d="M -4.5 14 Q 0 10.5 4.5 14 Q 0 17.5 -4.5 14 Z" fill="#E86B94" />
+        </g>
+
+        <!-- Festive selfie sparkles around character -->
+        <path d="M -38 -48 L -35 -41 L -28 -38 L -35 -35 L -38 -28 L -41 -35 L -48 -38 L -41 -41 Z" fill="#FFD166" />
+        <circle cx="34" cy="-44" r="3" fill="#FFF6CC" />
+      </g>
     </svg>
   </div>
 
