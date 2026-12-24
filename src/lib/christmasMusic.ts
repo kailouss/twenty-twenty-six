@@ -13,16 +13,36 @@ import {
  */
 
 const NOTE: Record<string, number> = {
+  C3: 130.81,
+  'C#3': 138.59,
+  Db3: 138.59,
+  D3: 146.83,
+  'D#3': 155.56,
+  Eb3: 155.56,
+  E3: 164.81,
+  F3: 174.61,
+  'F#3': 185.0,
+  Gb3: 185.0,
+  G3: 196.0,
+  'G#3': 207.65,
+  Ab3: 207.65,
+  A3: 220.0,
+  'A#3': 233.08,
+  Bb3: 233.08,
+  B3: 246.94,
   C4: 261.63,
   'C#4': 277.18,
+  Db4: 277.18,
   D4: 293.66,
   'D#4': 311.13,
   Eb4: 311.13,
   E4: 329.63,
   F4: 349.23,
   'F#4': 369.99,
+  Gb4: 369.99,
   G4: 392.0,
   'G#4': 415.3,
+  Ab4: 415.3,
   A4: 440.0,
   'A#4': 466.16,
   Bb4: 466.16,
@@ -52,31 +72,31 @@ const NOTE: Record<string, number> = {
 };
 
 const DEPARTURE_CHRISTMAS_NOTES: JingleStep[] = [
-  { note: 'E5', beats: 1, bass: 'C4', jingle: true },
+  { note: 'E5', beats: 1, chord: ['C3', 'E3', 'G3'], jingle: true },
   { note: 'E5', beats: 1 },
-  { note: 'E5', beats: 2, bass: 'G4', jingle: true },
-  { note: 'E5', beats: 1, bass: 'C4', jingle: true },
+  { note: 'E5', beats: 2, chord: ['C3', 'E3', 'G3'], jingle: true },
+  { note: 'E5', beats: 1, chord: ['C3', 'E3', 'G3'], jingle: true },
   { note: 'E5', beats: 1 },
-  { note: 'E5', beats: 2, bass: 'G4', jingle: true },
-  { note: 'E5', beats: 1, bass: 'C4', jingle: true },
+  { note: 'E5', beats: 2, chord: ['C3', 'E3', 'G3'], jingle: true },
+  { note: 'E5', beats: 1, chord: ['C3', 'E3', 'G3'], jingle: true },
   { note: 'G5', beats: 1 },
-  { note: 'C5', beats: 1.5, bass: 'G4', jingle: true },
+  { note: 'C5', beats: 1.5, chord: ['G3', 'B3', 'D4'], jingle: true },
   { note: 'D5', beats: 0.5 },
-  { note: 'E5', beats: 4, bass: 'C4', jingle: true },
-  { note: 'F5', beats: 1, bass: 'F4', jingle: true },
+  { note: 'E5', beats: 4, chord: ['C3', 'E3', 'G3'], jingle: true },
+  { note: 'F5', beats: 1, chord: ['F3', 'A3', 'C4'], jingle: true },
   { note: 'F5', beats: 1 },
-  { note: 'F5', beats: 1.5, bass: 'C4', jingle: true },
+  { note: 'F5', beats: 1.5, chord: ['F3', 'A3', 'C4'], jingle: true },
   { note: 'F5', beats: 0.5 },
-  { note: 'F5', beats: 1, bass: 'C4', jingle: true },
+  { note: 'F5', beats: 1, chord: ['C3', 'E3', 'G3'], jingle: true },
   { note: 'E5', beats: 1 },
-  { note: 'E5', beats: 1, bass: 'G4', jingle: true },
+  { note: 'E5', beats: 1, chord: ['C3', 'E3', 'G3'], jingle: true },
   { note: 'E5', beats: 0.5 },
   { note: 'E5', beats: 0.5 },
-  { note: 'G5', beats: 1, bass: 'G4', jingle: true },
+  { note: 'G5', beats: 1, chord: ['G3', 'B3', 'D4', 'F4'], jingle: true },
   { note: 'G5', beats: 1 },
-  { note: 'F5', beats: 1, bass: 'G4', jingle: true },
+  { note: 'F5', beats: 1, chord: ['G3', 'B3', 'D4', 'F4'], jingle: true },
   { note: 'D5', beats: 1 },
-  { note: 'C5', beats: 4, bass: 'C4', jingle: true },
+  { note: 'C5', beats: 4, chord: ['C3', 'E3', 'G3', 'C4'], jingle: true },
 ];
 
 type BgMode = 'jingle-bells' | 'house-mine';
@@ -145,6 +165,45 @@ class ChristmasMusicPlayer {
     osc3.stop(time + duration * 1.35);
   }
 
+  /** Plays a warm, gently rolled piano/celesta chord underneath the bell melody */
+  private playChord(notes: string[], time: number, duration: number) {
+    if (!this.ctx || !this.masterGain) return;
+    const perNoteVol = Math.min(0.11, 0.3 / Math.max(1, notes.length));
+    const hold = Math.max(0.55, duration * 1.45);
+
+    notes.forEach((n, idx) => {
+      const freq = NOTE[n];
+      if (!freq || !this.ctx || !this.masterGain) return;
+      const startT = time + idx * 0.012; // subtle harp/piano roll
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, startT);
+      osc2.frequency.setValueAtTime(freq * 2, startT);
+
+      const g2 = this.ctx.createGain();
+      g2.gain.setValueAtTime(0.12, startT);
+
+      gain.gain.setValueAtTime(0.0001, startT);
+      gain.gain.exponentialRampToValueAtTime(perNoteVol, startT + 0.022);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startT + hold);
+
+      osc1.connect(gain);
+      osc2.connect(g2);
+      g2.connect(gain);
+      gain.connect(this.masterGain);
+
+      osc1.start(startT);
+      osc2.start(startT);
+      osc1.stop(startT + hold + 0.05);
+      osc2.stop(startT + hold + 0.05);
+    });
+  }
+
   private playSleighJingle(time: number, accent = false) {
     if (!this.ctx || !this.masterGain) return;
     const dur = accent ? 0.075 : 0.045;
@@ -186,11 +245,13 @@ class ChristmasMusicPlayer {
       if (entry.note && NOTE[entry.note]) {
         this.playBellTone(NOTE[entry.note], this.nextNoteTime, dur, 0.32);
       }
-      if (entry.bass && NOTE[entry.bass]) {
+      if (entry.chord && entry.chord.length > 0) {
+        this.playChord(entry.chord, this.nextNoteTime, Math.max(dur, beatSec * 1.5));
+      } else if (entry.bass && NOTE[entry.bass]) {
         this.playBellTone(NOTE[entry.bass], this.nextNoteTime, dur * 1.5, 0.15);
       }
       if (entry.jingle) {
-        this.playSleighJingle(this.nextNoteTime, Boolean(entry.bass));
+        this.playSleighJingle(this.nextNoteTime, Boolean(entry.chord || entry.bass));
       }
 
       this.nextNoteTime += dur;
@@ -259,11 +320,13 @@ class ChristmasMusicPlayer {
       if (step.note && NOTE[step.note]) {
         this.playBellTone(NOTE[step.note], t, dur, 0.35);
       }
-      if (step.bass && NOTE[step.bass]) {
+      if (step.chord && step.chord.length > 0) {
+        this.playChord(step.chord, t, Math.max(dur, beatSec * 1.6));
+      } else if (step.bass && NOTE[step.bass]) {
         this.playBellTone(NOTE[step.bass], t, dur * 1.45, 0.15);
       }
       if (step.jingle) {
-        this.playSleighJingle(t, Boolean(step.bass));
+        this.playSleighJingle(t, Boolean(step.chord || step.bass));
       }
       t += dur;
     }
