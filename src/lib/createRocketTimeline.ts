@@ -347,7 +347,13 @@ export function createRocketTimeline(
       master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
     }
 
-    // Iterate all 24 photos (2 per month × 2.5s each = 5.0s per month)
+    // Continuous smooth horizontal glide across the entire showcase (no swipe jump!)
+    // Photo stage glides steadily LEFT -> RIGHT while character head glides opposite RIGHT -> LEFT
+    const showcaseSpan = SHOWCASE_END - SHOWCASE_START;
+    master.to('#wrapped-stage', { x: 860, duration: showcaseSpan, ease: 'none' }, SHOWCASE_START);
+    master.to('#wrapped-bean-cam', { x: 220, duration: showcaseSpan, ease: 'none' }, SHOWCASE_START);
+
+    // Iterate all 24 photos (2 per month × 3.0s each = 6.0s per month) with clean fade in/out!
     const lastIdx = WRAPPED_SLIDES.length - 1; // 23
     WRAPPED_SLIDES.forEach((slide, i) => {
       const startT = SHOWCASE_START + i * SLIDE_DURATION;
@@ -367,60 +373,39 @@ export function createRocketTimeline(
 
       // Highlight current month pill & trigger that month's expressive chorus jingle!
       if (slide.photoNum === 1) {
-        master.to(dotSel, { fill: slide.accent, opacity: 1, duration: 0.2 }, startT);
+        master.to(dotSel, { fill: slide.accent, opacity: 1, duration: 0.3 }, startT);
         master.call(() => christmasMusic.playMonthlyJingle(slide.monthIndex), undefined, startT);
       }
 
       if (i === 0) {
         master.set('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt }, startT);
-        master.set(cardSel, { x: 0, scale: 0.25, scaleX: 1, opacity: 0 }, startT);
-        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, startT);
-        master.to(cardSel, { scale: 1.03, duration: 1.8, ease: 'sine.inOut' }, startT + 0.45);
+        master.set(cardSel, { x: 0, scale: 0.96, scaleX: 1, opacity: 0 }, startT);
+        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.55, ease: 'sine.out' }, startT);
       } else {
         const prevSlide = WRAPPED_SLIDES[i - 1];
         const prevCardSel = `#wrapped-card-${i - 1}`;
         const prevFaceSel = `#face-${prevSlide.reaction}`;
 
-        master.to('#wrapped-bean-cam', { x: headX, duration: 0.45, ease: 'power2.inOut' }, startT);
-        master.to('#wrapped-stage', { x: stageX, duration: 0.45, ease: 'power2.inOut' }, startT);
-        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.38, ease: 'power2.out' }, startT);
+        // Smoothly adjust character's gaze toward the gliding photo
+        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.5, ease: 'sine.inOut' }, startT);
 
-        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, startT - 0.06);
-        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.36, ease: 'power2.in' }, startT - 0.05);
-
-        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.06);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.12, ease: 'power2.in' }, startT - 0.06);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.16, ease: 'power2.out' }, startT + 0.15);
-        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.33);
-
-        master.to(prevCardSel, { x: -960, scaleX: 1.24, opacity: 0, duration: 0.24, ease: 'power2.in' }, startT - 0.05);
-        master.set(cardSel, { x: 960, scale: 1, scaleX: 1.24, opacity: 0 }, startT - 0.01);
-        master.to(cardSel, { x: 0, scaleX: 1, opacity: 1, duration: 0.3, ease: 'power3.out' }, startT + 0.03);
-        master.to(cardSel, { scale: 1.03, duration: 1.85, ease: 'sine.inOut' }, startT + 0.34);
+        // Clean cross-fade between photos (no swipe, no blur)
+        master.to(prevCardSel, { opacity: 0, duration: 0.45, ease: 'sine.inOut' }, startT);
+        master.set(cardSel, { x: 0, scale: 1, scaleX: 1, opacity: 0 }, startT);
+        master.to(cardSel, { opacity: 1, duration: 0.45, ease: 'sine.inOut' }, startT);
 
         if (prevSlide.reaction !== slide.reaction) {
-          master.to(prevFaceSel, { opacity: 0, scale: 0.72, duration: 0.12, ease: 'power1.in' }, startT);
-          master.to(faceSel, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, startT + 0.1);
+          master.to(prevFaceSel, { opacity: 0, scale: 0.85, duration: 0.18, ease: 'sine.in' }, startT);
+          master.to(faceSel, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.6)' }, startT + 0.12);
         }
-
-        master.to('#wrapped-bean-head', { rotation: -8, duration: 0.12, ease: 'power2.out' }, startT);
-        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.24, ease: 'back.out(2)' }, startT + 0.12);
       }
     });
 
     // Exit Wrapped Showcase right after December 02 & revert North Pole landing to Jingle Bells!
     master.call(() => christmasMusic.start(), undefined, SHOWCASE_END);
-    master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
-    master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_END - 0.04);
-    master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);
-    master.to('#bean-blur-node', { attr: { stdDeviation: '14 8' }, duration: 0.16 }, SHOWCASE_END - 0.04);
-    master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.18 }, SHOWCASE_END + 0.2);
-    master.to('#bean-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.2 }, SHOWCASE_END + 0.25);
-    master.set('#wrapped-stage', { attr: { filter: 'none' } }, SHOWCASE_END + 0.39);
-    master.set('#wrapped-bean-cam', { attr: { filter: 'none' } }, SHOWCASE_END + 0.46);
-    master.to(`#wrapped-card-${lastIdx}`, { x: -980, scaleX: 1.25, opacity: 0, duration: 0.32, ease: 'power2.in' }, SHOWCASE_END - 0.04);
-    master.to('#wrapped-bean-cam', { x: 520, y: 320, scale: 0.24, opacity: 0, duration: 0.42, ease: 'power2.in' }, SHOWCASE_END);
-    master.to('#wrapped-showcase', { opacity: 0, duration: 0.4 }, SHOWCASE_END + 0.15);
+    master.to(`#wrapped-card-${lastIdx}`, { opacity: 0, duration: 0.45, ease: 'sine.inOut' }, SHOWCASE_END - 0.1);
+    master.to('#wrapped-bean-cam', { x: 520, y: 320, scale: 0.24, opacity: 0, duration: 0.5, ease: 'power2.in' }, SHOWCASE_END);
+    master.to('#wrapped-showcase', { opacity: 0, duration: 0.45 }, SHOWCASE_END + 0.15);
 
     // Return full sleigh cleanly for North Pole descent
     master.set('#sleigh-group', { x: 260, y: 290, scale: 1, opacity: 0 }, SHOWCASE_END - 0.05);

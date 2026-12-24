@@ -104,12 +104,34 @@ type BgMode = 'jingle-bells' | 'house-mine';
 class ChristmasMusicPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private reverbInput: GainNode | null = null;
   private isPlayingBg = false;
   private bgMode: BgMode = 'jingle-bells';
   private isMuted = false;
   private timerId: number | null = null;
   private stepIndex = 0;
   private nextNoteTime = 0;
+
+  /** Builds a lush 1.8s warm concert-hall impulse response for emotional reverb */
+  private createWarmReverb(ctx: AudioContext): ConvolverNode {
+    const sampleRate = ctx.sampleRate;
+    const length = Math.floor(sampleRate * 1.8);
+    const impulse = ctx.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      let prev = 0;
+      for (let i = 0; i < length; i++) {
+        const decay = Math.pow(1 - i / length, 2.4);
+        // Low-passed warm stereo noise tail
+        const white = Math.random() * 2 - 1;
+        prev = prev * 0.72 + white * 0.28;
+        data[i] = prev * decay;
+      }
+    }
+    const convolver = ctx.createConvolver();
+    convolver.buffer = impulse;
+    return convolver;
+  }
 
   private ensureContext() {
     if (!this.ctx) {
@@ -118,95 +140,180 @@ class ChristmasMusicPlayer {
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.isMuted ? 0 : 0.24;
+      this.masterGain.gain.value = this.isMuted ? 0 : 0.3;
       this.masterGain.connect(this.ctx.destination);
+
+      // Warm reverb send bus (~34% lush tail blended into master)
+      const convolver = this.createWarmReverb(this.ctx);
+      const wetGain = this.ctx.createGain();
+      wetGain.gain.value = 0.34;
+      this.reverbInput = this.ctx.createGain();
+      this.reverbInput.gain.value = 1.0;
+      this.reverbInput.connect(convolver);
+      convolver.connect(wetGain);
+      wetGain.connect(this.masterGain);
     }
     if (this.ctx.state === 'suspended') {
       void this.ctx.resume();
     }
   }
 
-  private playBellTone(freq: number, time: number, duration: number, volume = 0.3) {
+  /**
+   * Expressive Emotional Felt-Piano + Warm Singing Bell Melody Voice:
+   *  - Detuned warm triangle + sine unison with dynamic low-pass hammer filter
+   *  - Gentle vibrato on sustained notes so phrases sing with genuine emotion
+   */
+  private playBellTone(freq: number, time: number, duration: number, volume = 0.26) {
     if (!this.ctx || !this.masterGain) return;
 
-    const osc1 = this.ctx.createOscillator();
-    const osc2 = this.ctx.createOscillator();
-    const osc3 = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const hold = Math.max(0.42, duration * 1.65);
 
-    osc1.type = 'sine';
-    osc2.type = 'triangle';
-    osc3.type = 'sine';
-    osc1.frequency.setValueAtTime(freq, time);
-    osc2.frequency.setValueAtTime(freq * 2, time);
-    osc3.frequency.setValueAtTime(freq * 3, time);
+    const oscMain = this.ctx.createOscillator();
+    const oscWarm = this.ctx.createOscillator();
+    const oscHarm = this.ctx.createOscillator();
 
-    const g2 = this.ctx.createGain();
-    g2.gain.setValueAtTime(0.18, time);
-    const g3 = this.ctx.createGain();
-    g3.gain.setValueAtTime(0.05, time);
+    oscMain.type = 'triangle';
+    oscWarm.type = 'sine';
+    oscHarm.type = 'sine';
 
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.exponentialRampToValueAtTime(volume, time + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.24, duration * 1.25));
+    oscMain.frequency.setValueAtTime(freq, time);
+    // Subtle +4.5 cents warm chorus detune
+    oscWarm.frequency.setValueAtTime(freq * 1.0026, time);
+    oscHarm.frequency.setValueAtTime(freq * 2, time);
 
-    osc1.connect(gain);
-    osc2.connect(g2);
-    g2.connect(gain);
-    osc3.connect(g3);
-    g3.connect(gain);
-    gain.connect(this.masterGain);
+    // Gentle singing vibrato on longer notes (>= 0.4s)
+    if (duration >= 0.4) {
+      const lfo = this.ctx.createOscillator();
+      const lfoGain = this.ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(4.8, time);
+      lfoGain.gain.setValueAtTime(0.001, time);
+      lfoGain.gain.linearRampToValueAtTime(freq * 0.0038, time + 0.22);
+      lfo.connect(lfoGain);
+      lfoGain.connect(oscMain.frequency);
+      lfoGain.connect(oscWarm.frequency);
+      lfo.start(time);
+      lfo.stop(time + hold + 0.08);
+    }
 
-    osc1.start(time);
-    osc2.start(time);
-    osc3.start(time);
-    osc1.stop(time + duration * 1.35);
-    osc2.stop(time + duration * 1.35);
-    osc3.stop(time + duration * 1.35);
+    // Dynamic felt-piano low-pass filter (bright attack mellowing into warm sustain)
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(3400, freq * 3.8), time);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(900, freq * 1.6), time + hold * 0.75);
+    filter.Q.setValueAtTime(0.9, time);
+
+    const gWarm = this.ctx.createGain();
+    gWarm.gain.setValueAtTime(0.65, time);
+    const gHarm = this.ctx.createGain();
+    gHarm.gain.setValueAtTime(0.14, time);
+
+    const env = this.ctx.createGain();
+    env.gain.setValueAtTime(0.0001, time);
+    env.gain.linearRampToValueAtTime(volume, time + 0.024);
+    env.gain.exponentialRampToValueAtTime(volume * 0.55, time + Math.min(0.22, hold * 0.35));
+    env.gain.exponentialRampToValueAtTime(0.0001, time + hold);
+
+    oscMain.connect(filter);
+    oscWarm.connect(gWarm);
+    gWarm.connect(filter);
+    oscHarm.connect(gHarm);
+    gHarm.connect(filter);
+    filter.connect(env);
+
+    env.connect(this.masterGain);
+    if (this.reverbInput) {
+      env.connect(this.reverbInput);
+    }
+
+    oscMain.start(time);
+    oscWarm.start(time);
+    oscHarm.start(time);
+    oscMain.stop(time + hold + 0.08);
+    oscWarm.stop(time + hold + 0.08);
+    oscHarm.stop(time + hold + 0.08);
   }
 
-  /** Plays a warm, gently rolled piano/celesta chord underneath the bell melody */
+  /**
+   * Rich, clearly audible Warm Felt-Piano + Lush Strings Pad Chords:
+   *  - Deep warm root sub-bass + softly arpeggiated chord voices + slow-blooming strings pad
+   */
   private playChord(notes: string[], time: number, duration: number) {
-    if (!this.ctx || !this.masterGain) return;
-    const perNoteVol = Math.min(0.11, 0.3 / Math.max(1, notes.length));
-    const hold = Math.max(0.55, duration * 1.45);
+    if (!this.ctx || !this.masterGain || notes.length === 0) return;
 
+    const perNoteVol = Math.min(0.18, 0.52 / Math.max(1, notes.length));
+    const hold = Math.max(0.95, duration * 1.85);
+
+    // 1. Warm sub-octave root bass note so the harmony anchors clearly
+    const rootFreq = NOTE[notes[0]];
+    if (rootFreq) {
+      const sub = this.ctx.createOscillator();
+      const subEnv = this.ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(rootFreq * 0.5, time);
+      subEnv.gain.setValueAtTime(0.0001, time);
+      subEnv.gain.linearRampToValueAtTime(0.16, time + 0.05);
+      subEnv.gain.exponentialRampToValueAtTime(0.0001, time + hold);
+      sub.connect(subEnv);
+      subEnv.connect(this.masterGain);
+      if (this.reverbInput) subEnv.connect(this.reverbInput);
+      sub.start(time);
+      sub.stop(time + hold + 0.08);
+    }
+
+    // 2. Full rolled felt-piano + warm strings pad for each chord tone
     notes.forEach((n, idx) => {
       const freq = NOTE[n];
       if (!freq || !this.ctx || !this.masterGain) return;
-      const startT = time + idx * 0.012; // subtle harp/piano roll
+      const startT = time + idx * 0.022; // emotional rolled piano feel
 
-      const osc1 = this.ctx.createOscillator();
-      const osc2 = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+      const oscPiano = this.ctx.createOscillator();
+      const oscPad = this.ctx.createOscillator();
+      oscPiano.type = 'triangle';
+      oscPad.type = 'sawtooth';
+      oscPiano.frequency.setValueAtTime(freq, startT);
+      oscPad.frequency.setValueAtTime(freq * 0.9985, startT); // subtle warm strings chorus
 
-      osc1.type = 'triangle';
-      osc2.type = 'sine';
-      osc1.frequency.setValueAtTime(freq, startT);
-      osc2.frequency.setValueAtTime(freq * 2, startT);
+      const padFilter = this.ctx.createBiquadFilter();
+      padFilter.type = 'lowpass';
+      padFilter.frequency.setValueAtTime(1150, startT);
+      padFilter.Q.setValueAtTime(0.7, startT);
 
-      const g2 = this.ctx.createGain();
-      g2.gain.setValueAtTime(0.12, startT);
+      const padGain = this.ctx.createGain();
+      padGain.gain.setValueAtTime(0.28, startT);
 
-      gain.gain.setValueAtTime(0.0001, startT);
-      gain.gain.exponentialRampToValueAtTime(perNoteVol, startT + 0.022);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startT + hold);
+      const chordFilter = this.ctx.createBiquadFilter();
+      chordFilter.type = 'lowpass';
+      chordFilter.frequency.setValueAtTime(1750, startT);
+      chordFilter.exponentialRampToValueAtTime(920, startT + hold * 0.8);
 
-      osc1.connect(gain);
-      osc2.connect(g2);
-      g2.connect(gain);
-      gain.connect(this.masterGain);
+      const env = this.ctx.createGain();
+      env.gain.setValueAtTime(0.0001, startT);
+      env.gain.linearRampToValueAtTime(perNoteVol, startT + 0.045);
+      env.gain.exponentialRampToValueAtTime(perNoteVol * 0.62, startT + hold * 0.45);
+      env.gain.exponentialRampToValueAtTime(0.0001, startT + hold);
 
-      osc1.start(startT);
-      osc2.start(startT);
-      osc1.stop(startT + hold + 0.05);
-      osc2.stop(startT + hold + 0.05);
+      oscPiano.connect(chordFilter);
+      oscPad.connect(padFilter);
+      padFilter.connect(padGain);
+      padGain.connect(chordFilter);
+      chordFilter.connect(env);
+
+      env.connect(this.masterGain);
+      if (this.reverbInput) {
+        env.connect(this.reverbInput);
+      }
+
+      oscPiano.start(startT);
+      oscPad.start(startT);
+      oscPiano.stop(startT + hold + 0.08);
+      oscPad.stop(startT + hold + 0.08);
     });
   }
 
   private playSleighJingle(time: number, accent = false) {
     if (!this.ctx || !this.masterGain) return;
-    const dur = accent ? 0.075 : 0.045;
+    const dur = accent ? 0.065 : 0.04;
     const bufferSize = Math.floor(this.ctx.sampleRate * dur);
     const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -219,11 +326,11 @@ class ChristmasMusicPlayer {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(accent ? 7000 : 8200, time);
+    filter.frequency.setValueAtTime(accent ? 6800 : 8000, time);
     filter.Q.setValueAtTime(3.6, time);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(accent ? 0.075 : 0.04, time);
+    gain.gain.setValueAtTime(accent ? 0.032 : 0.018, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     noise.connect(filter);
@@ -342,7 +449,7 @@ class ChristmasMusicPlayer {
       }
     }
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.24, this.ctx.currentTime, 0.04);
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.3, this.ctx.currentTime, 0.04);
     }
     return this.isMuted;
   }
