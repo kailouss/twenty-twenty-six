@@ -1,128 +1,93 @@
-import { MONTHLY_SONGS } from './monthlyJingles';
+import {
+  MINE_LANDING_BPM,
+  MINE_LANDING_NOTES,
+  MONTHLY_SONGS,
+  type JingleStep,
+} from './monthlyJingles';
 
 /**
- * Upbeat 184 BPM Instrumental Christmas Jingle Medley + 12 Monthly 2-Second Jingle Hooks
- * (pure instrumental glockenspiel/celesta + sleigh bells, zero voice).
+ * Instrumental Glockenspiel / Celesta + Sleigh-Bell Synthesizer (no voice):
+ *  - Departure & Takeoff: natural-tempo Christmas Jingle Medley (148 BPM)
+ *  - Wrapped Showcase: 12 Monthly Chorus Jingles with authentic rhythmic phrasing
+ *  - North Pole Landing & Inside House: Looped "Mine" by Taylor Swift (G Major, 121 BPM)
  */
 
 const NOTE: Record<string, number> = {
   C4: 261.63,
+  'C#4': 277.18,
   D4: 293.66,
+  'D#4': 311.13,
   E4: 329.63,
   F4: 349.23,
   'F#4': 369.99,
   G4: 392.0,
+  'G#4': 415.3,
   A4: 440.0,
+  'A#4': 466.16,
+  Bb4: 466.16,
   B4: 493.88,
   C5: 523.25,
+  'C#5': 554.37,
   D5: 587.33,
+  'D#5': 622.25,
   E5: 659.25,
   F5: 698.46,
   'F#5': 739.99,
   G5: 783.99,
+  'G#5': 830.61,
   A5: 880.0,
+  'A#5': 932.33,
+  Bb5: 932.33,
   B5: 987.77,
   C6: 1046.5,
+  'C#6': 1108.73,
   D6: 1174.66,
+  'D#6': 1244.51,
+  E6: 1318.51,
+  F6: 1396.91,
+  'F#6': 1479.98,
+  G6: 1567.98,
 };
 
-interface MelodyNote {
-  note: string | null;
-  beats: number;
-  bass?: string;
-  jingle?: boolean;
-}
-
-const CHRISTMAS_MEDLEY: MelodyNote[] = [
-  // ===== 1. JINGLE BELLS =====
+const DEPARTURE_CHRISTMAS_NOTES: JingleStep[] = [
   { note: 'E5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'E5', beats: 1, jingle: true },
+  { note: 'E5', beats: 1 },
   { note: 'E5', beats: 2, bass: 'G4', jingle: true },
   { note: 'E5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'E5', beats: 1, jingle: true },
+  { note: 'E5', beats: 1 },
   { note: 'E5', beats: 2, bass: 'G4', jingle: true },
   { note: 'E5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'G5', beats: 1, jingle: true },
+  { note: 'G5', beats: 1 },
   { note: 'C5', beats: 1.5, bass: 'G4', jingle: true },
   { note: 'D5', beats: 0.5 },
   { note: 'E5', beats: 4, bass: 'C4', jingle: true },
-
   { note: 'F5', beats: 1, bass: 'F4', jingle: true },
-  { note: 'F5', beats: 1, jingle: true },
+  { note: 'F5', beats: 1 },
   { note: 'F5', beats: 1.5, bass: 'C4', jingle: true },
   { note: 'F5', beats: 0.5 },
   { note: 'F5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'E5', beats: 1, jingle: true },
+  { note: 'E5', beats: 1 },
   { note: 'E5', beats: 1, bass: 'G4', jingle: true },
   { note: 'E5', beats: 0.5 },
   { note: 'E5', beats: 0.5 },
   { note: 'G5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'G5', beats: 1, jingle: true },
+  { note: 'G5', beats: 1 },
   { note: 'F5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'D5', beats: 1, jingle: true },
+  { note: 'D5', beats: 1 },
   { note: 'C5', beats: 4, bass: 'C4', jingle: true },
-
-  // ===== 2. DECK THE HALLS =====
-  { note: 'G5', beats: 1.5, bass: 'C4', jingle: true },
-  { note: 'F5', beats: 0.5 },
-  { note: 'E5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'D5', beats: 1, jingle: true },
-  { note: 'C5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'D5', beats: 1, jingle: true },
-  { note: 'E5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'C5', beats: 1, jingle: true },
-  { note: 'D5', beats: 0.5, bass: 'G4', jingle: true },
-  { note: 'E5', beats: 0.5 },
-  { note: 'F5', beats: 0.5, jingle: true },
-  { note: 'D5', beats: 0.5 },
-  { note: 'E5', beats: 1.5, bass: 'C4', jingle: true },
-  { note: 'D5', beats: 0.5 },
-  { note: 'C5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'B4', beats: 1, jingle: true },
-  { note: 'C5', beats: 2, bass: 'C4', jingle: true },
-
-  // ===== 3. WE WISH YOU A MERRY CHRISTMAS =====
-  { note: 'G4', beats: 1, jingle: true },
-  { note: 'C5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'C5', beats: 0.5 },
-  { note: 'D5', beats: 0.5 },
-  { note: 'C5', beats: 0.5, jingle: true },
-  { note: 'B4', beats: 0.5 },
-  { note: 'A4', beats: 1, bass: 'F4', jingle: true },
-  { note: 'A4', beats: 1, jingle: true },
-  { note: 'A4', beats: 1, bass: 'D4', jingle: true },
-  { note: 'D5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'D5', beats: 0.5 },
-  { note: 'E5', beats: 0.5 },
-  { note: 'D5', beats: 0.5, jingle: true },
-  { note: 'C5', beats: 0.5 },
-  { note: 'B4', beats: 1, bass: 'G4', jingle: true },
-  { note: 'G4', beats: 1, jingle: true },
-  { note: 'G4', beats: 1, bass: 'G4', jingle: true },
-  { note: 'E5', beats: 1, bass: 'C4', jingle: true },
-  { note: 'E5', beats: 0.5 },
-  { note: 'F5', beats: 0.5 },
-  { note: 'E5', beats: 0.5, jingle: true },
-  { note: 'D5', beats: 0.5 },
-  { note: 'C5', beats: 1, bass: 'F4', jingle: true },
-  { note: 'A4', beats: 1, jingle: true },
-  { note: 'G4', beats: 0.5, bass: 'G4', jingle: true },
-  { note: 'G4', beats: 0.5 },
-  { note: 'A4', beats: 1, bass: 'F4', jingle: true },
-  { note: 'D5', beats: 1, bass: 'G4', jingle: true },
-  { note: 'B4', beats: 1, bass: 'G4', jingle: true },
-  { note: 'C5', beats: 3, bass: 'C4', jingle: true },
 ];
+
+type BgMode = 'departure' | 'landing-mine';
 
 class ChristmasMusicPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private isPlayingBg = false;
+  private bgMode: BgMode = 'departure';
   private isMuted = false;
   private timerId: number | null = null;
   private stepIndex = 0;
   private nextNoteTime = 0;
-  private readonly beatSeconds = 60 / 184;
 
   private ensureContext() {
     if (!this.ctx) {
@@ -155,13 +120,13 @@ class ChristmasMusicPlayer {
     osc3.frequency.setValueAtTime(freq * 3, time);
 
     const g2 = this.ctx.createGain();
-    g2.gain.setValueAtTime(0.2, time);
+    g2.gain.setValueAtTime(0.18, time);
     const g3 = this.ctx.createGain();
-    g3.gain.setValueAtTime(0.06, time);
+    g3.gain.setValueAtTime(0.05, time);
 
     gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.exponentialRampToValueAtTime(volume, time + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.2, duration * 1.15));
+    gain.gain.exponentialRampToValueAtTime(volume, time + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + Math.max(0.24, duration * 1.25));
 
     osc1.connect(gain);
     osc2.connect(g2);
@@ -173,9 +138,9 @@ class ChristmasMusicPlayer {
     osc1.start(time);
     osc2.start(time);
     osc3.start(time);
-    osc1.stop(time + duration * 1.25);
-    osc2.stop(time + duration * 1.25);
-    osc3.stop(time + duration * 1.25);
+    osc1.stop(time + duration * 1.35);
+    osc2.stop(time + duration * 1.35);
+    osc3.stop(time + duration * 1.35);
   }
 
   private playSleighJingle(time: number, accent = false) {
@@ -193,11 +158,11 @@ class ChristmasMusicPlayer {
 
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(accent ? 7200 : 8400, time);
+    filter.frequency.setValueAtTime(accent ? 7000 : 8200, time);
     filter.Q.setValueAtTime(3.6, time);
 
     const gain = this.ctx.createGain();
-    gain.gain.setValueAtTime(accent ? 0.08 : 0.045, time);
+    gain.gain.setValueAtTime(accent ? 0.075 : 0.04, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
 
     noise.connect(filter);
@@ -209,30 +174,34 @@ class ChristmasMusicPlayer {
   private schedule = () => {
     if (!this.isPlayingBg || !this.ctx) return;
 
+    const notes = this.bgMode === 'landing-mine' ? MINE_LANDING_NOTES : DEPARTURE_CHRISTMAS_NOTES;
+    const beatSec = 60 / (this.bgMode === 'landing-mine' ? MINE_LANDING_BPM : 148);
+
     while (this.nextNoteTime < this.ctx.currentTime + 0.25) {
-      const entry = CHRISTMAS_MEDLEY[this.stepIndex];
-      const dur = entry.beats * this.beatSeconds;
+      const entry = notes[this.stepIndex];
+      const dur = entry.beats * beatSec;
 
       if (entry.note && NOTE[entry.note]) {
-        this.playBellTone(NOTE[entry.note], this.nextNoteTime, dur, 0.34);
+        this.playBellTone(NOTE[entry.note], this.nextNoteTime, dur, 0.32);
       }
       if (entry.bass && NOTE[entry.bass]) {
-        this.playBellTone(NOTE[entry.bass], this.nextNoteTime, dur * 1.5, 0.16);
+        this.playBellTone(NOTE[entry.bass], this.nextNoteTime, dur * 1.5, 0.15);
       }
       if (entry.jingle) {
         this.playSleighJingle(this.nextNoteTime, Boolean(entry.bass));
       }
 
       this.nextNoteTime += dur;
-      this.stepIndex = (this.stepIndex + 1) % CHRISTMAS_MEDLEY.length;
+      this.stepIndex = (this.stepIndex + 1) % notes.length;
     }
 
-    this.timerId = window.setTimeout(this.schedule, 65);
+    this.timerId = window.setTimeout(this.schedule, 70);
   };
 
-  /** Plays the continuous upbeat Christmas medley (departure, landing, inside house) */
+  /** Plays the departure Christmas Jingle Bells loop */
   start() {
     this.ensureContext();
+    this.bgMode = 'departure';
     if (this.isPlayingBg || !this.ctx) return;
     this.isPlayingBg = true;
     this.stepIndex = 0;
@@ -240,7 +209,22 @@ class ChristmasMusicPlayer {
     this.schedule();
   }
 
-  /** Pauses background medley cleanly while a 2-second monthly Wrapped jingle plays */
+  /** Loops "Mine" by Taylor Swift in jingle-bell style at the North Pole & inside the house */
+  startLandingLoop() {
+    if (this.isMuted) {
+      this.bgMode = 'landing-mine';
+      return;
+    }
+    this.pauseBg();
+    this.ensureContext();
+    if (!this.ctx) return;
+    this.bgMode = 'landing-mine';
+    this.isPlayingBg = true;
+    this.stepIndex = 0;
+    this.nextNoteTime = this.ctx.currentTime + 0.06;
+    this.schedule();
+  }
+
   pauseBg() {
     this.isPlayingBg = false;
     if (this.timerId !== null) {
@@ -249,13 +233,7 @@ class ChristmasMusicPlayer {
     }
   }
 
-  /** Resumes background Christmas medley after December finishes */
-  resumeBg() {
-    if (this.isMuted) return;
-    this.start();
-  }
-
-  /** Plays the 2-second jingle-bell instrumental motif for the given month (0..11) */
+  /** Plays the selected monthly chorus melody with its authentic rhythmic phrasing */
   playMonthlyJingle(monthIndex: number) {
     if (this.isMuted) return;
     this.ensureContext();
@@ -267,18 +245,18 @@ class ChristmasMusicPlayer {
     this.pauseBg();
 
     const beatSec = 60 / song.bpm;
-    let t = this.ctx.currentTime + 0.03;
+    let t = this.ctx.currentTime + 0.04;
 
     for (const step of song.notes) {
       const dur = step.beats * beatSec;
       if (step.note && NOTE[step.note]) {
-        this.playBellTone(NOTE[step.note], t, dur, 0.36);
+        this.playBellTone(NOTE[step.note], t, dur, 0.35);
       }
       if (step.bass && NOTE[step.bass]) {
-        this.playBellTone(NOTE[step.bass], t, dur * 1.4, 0.16);
-        this.playSleighJingle(t, true);
-      } else {
-        this.playSleighJingle(t, false);
+        this.playBellTone(NOTE[step.bass], t, dur * 1.45, 0.15);
+      }
+      if (step.jingle) {
+        this.playSleighJingle(t, Boolean(step.bass));
       }
       t += dur;
     }
@@ -287,7 +265,11 @@ class ChristmasMusicPlayer {
   toggleMute(): boolean {
     this.isMuted = !this.isMuted;
     if (!this.isPlayingBg && !this.isMuted) {
-      this.start();
+      if (this.bgMode === 'landing-mine') {
+        this.startLandingLoop();
+      } else {
+        this.start();
+      }
     }
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.24, this.ctx.currentTime, 0.04);

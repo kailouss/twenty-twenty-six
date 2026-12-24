@@ -66,7 +66,7 @@
   function handleEnterHouse() {
     isInsideHouse = true;
     if (!isMuted) {
-      christmasMusic.start();
+      christmasMusic.startLandingLoop();
     }
   }
 

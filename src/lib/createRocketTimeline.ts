@@ -1,8 +1,12 @@
 import gsap from 'gsap';
 import { WRAPPED_SLIDES } from './wrappedMonths';
+import { MONTH_DURATION_SEC } from './monthlyJingles';
 import { christmasMusic } from './christmasMusic';
 
-export const TOTAL_DURATION = 38.5;
+const SHOWCASE_START = 8.0;
+const SLIDE_DURATION = MONTH_DURATION_SEC / 2; // 2.5s per photo × 2 photos = 5.0s per month
+const SHOWCASE_END = SHOWCASE_START + WRAPPED_SLIDES.length * SLIDE_DURATION; // 68.0s
+export const TOTAL_DURATION = SHOWCASE_END + 6.5; // 74.5s total
 
 /**
  * Creates a deterministic single-run 2026 Christmas Wrapped Sleigh journey:
@@ -262,8 +266,9 @@ export function createRocketTimeline(
     // =========================================================================
     // ACT 2: MAGICAL REINDEER TAKEOFF INTO SPACE (4.8s – 7.0s)
     // =========================================================================
-    // Reindeer galloping leg animation throughout flight (4.8s – 34.8s)
-    for (let t = 4.8; t < 34.7; t += 0.36) {
+    // Reindeer galloping leg animation throughout flight (4.8s – landing touchdown)
+    const gallopEnd = SHOWCASE_END + 2.8;
+    for (let t = 4.8; t < gallopEnd - 0.1; t += 0.36) {
       master.to('.reindeer-leg-f', { rotation: -34, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t);
       master.to('.reindeer-leg-f', { rotation: 22, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t + 0.18);
       master.to('.reindeer-leg-b', { rotation: 34, transformOrigin: '50% 0%', duration: 0.18, ease: 'sine.inOut' }, t);
@@ -273,14 +278,14 @@ export function createRocketTimeline(
       master.to('#reindeer-back', { y: 0, duration: 0.18, ease: 'sine.out' }, t + 0.09);
       master.to('#reindeer-back', { y: 8, duration: 0.18, ease: 'sine.in' }, t + 0.27);
     }
-    master.to(['.reindeer-leg-f', '.reindeer-leg-b'], { rotation: 0, duration: 0.25 }, 34.8);
-    master.to('#reindeer-lead', { y: 4, duration: 0.25 }, 34.8);
-    master.to('#reindeer-back', { y: 6, duration: 0.25 }, 34.8);
+    master.to(['.reindeer-leg-f', '.reindeer-leg-b'], { rotation: 0, duration: 0.25 }, gallopEnd);
+    master.to('#reindeer-lead', { y: 4, duration: 0.25 }, gallopEnd);
+    master.to('#reindeer-back', { y: 6, duration: 0.25 }, gallopEnd);
 
     // Sparkling stardust trail
     master.to('.sleigh-shadow', { opacity: 0, duration: 0.35 }, 4.85);
     master.to('#sleigh-magic-trail', { opacity: 1, duration: 0.5, ease: 'power2.out' }, 4.9);
-    for (let t = 5.0; t < 34.5; t += 0.34) {
+    for (let t = 5.0; t < gallopEnd - 0.3; t += 0.34) {
       master.to('.magic-spark', { opacity: 0.25, scale: 0.6, transformOrigin: '50% 50%', duration: 0.17, stagger: 0.03 }, t);
       master.to('.magic-spark', { opacity: 1, scale: 1.2, transformOrigin: '50% 50%', duration: 0.17, stagger: 0.03 }, t + 0.17);
     }
@@ -295,24 +300,22 @@ export function createRocketTimeline(
     master.to('#space-world', { opacity: 1, duration: 1.0, ease: 'sine.inOut' }, 6.3);
 
     // Continuous deep-space parallax scroll across the entire space travel + Wrapped showcase
-    master.to('#stars-far', { x: -1100, duration: 25.8, ease: 'none' }, 6.5);
-    master.to('#planets-mid', { x: -3550, duration: 25.8, ease: 'none' }, 6.5);
-    master.to('#streaks-near', { x: -4200, duration: 25.8, ease: 'none' }, 6.5);
+    const spaceDur = SHOWCASE_END - 6.2;
+    master.to('#stars-far', { x: -1200, duration: spaceDur, ease: 'none' }, 6.5);
+    master.to('#planets-mid', { x: -3550, duration: spaceDur, ease: 'none' }, 6.5);
+    master.to('#streaks-near', { x: -4200, duration: spaceDur, ease: 'none' }, 6.5);
 
     master.to(
       '.twinkle-star',
-      { opacity: 0.35, duration: 0.6, stagger: { each: 0.07, repeat: 34, yoyo: true } },
+      { opacity: 0.35, duration: 0.6, stagger: { each: 0.07, repeat: 85, yoyo: true } },
       6.6
     );
 
     // =========================================================================
-    // ACT 3: 24-PHOTO WRAPPED SHOWCASE (8.0s – 32.0s = 12 months × 2 photos × 1.0s)
-    //  - 1.0 second per photo = exact 24.0s showcase!
+    // ACT 3: 24-PHOTO WRAPPED SHOWCASE (12 months × 5.0s = 60.0s; 2.5s per photo!)
     //  - Head glides smoothly RIGHT -> LEFT while photos shift UPPER-LEFT -> UPPER-RIGHT
-    //  - All-positive expressive face reactions looking UP directly at each photo!
+    //  - Each month plays its selected chorus melody with expressive rhythm!
     // =========================================================================
-    const SHOWCASE_START = 8.0;
-    const SLIDE_DURATION = 1.0;
 
     // LITERAL ZOOM-IN WITH BLUR MOTION from sleigh (Frame A) -> zoomed-in bean head (Frame B)!
     master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, SHOWCASE_START - 0.25);
@@ -338,13 +341,13 @@ export function createRocketTimeline(
       SHOWCASE_START - 0.08
     );
 
-    // Gentle living bob on the zoomed-in astronaut bean head throughout all 24s
-    for (let t = SHOWCASE_START + 0.5; t < SHOWCASE_START + 23.5; t += 1.0) {
+    // Gentle living bob on the zoomed-in astronaut bean head throughout the showcase
+    for (let t = SHOWCASE_START + 0.5; t < SHOWCASE_END - 0.5; t += 1.0) {
       master.to('#wrapped-bean-head', { y: -10, duration: 0.5, ease: 'sine.inOut' }, t);
       master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
     }
 
-    // Iterate all 24 photos (2 per month, 1.0s each = 24.0s total)
+    // Iterate all 24 photos (2 per month × 2.5s each = 5.0s per month)
     const lastIdx = WRAPPED_SLIDES.length - 1; // 23
     WRAPPED_SLIDES.forEach((slide, i) => {
       const startT = SHOWCASE_START + i * SLIDE_DURATION;
@@ -353,70 +356,60 @@ export function createRocketTimeline(
       const faceSel = `#face-${slide.reaction}`;
       const progressFrac = i / lastIdx;
 
-      // Head travels progressively RIGHT (1040) -> LEFT (220)
       const headX = Math.round(1040 - progressFrac * 820);
-      // Photo stage shifts opposite: UPPER-LEFT (410) -> UPPER-RIGHT (860)
       const stageX = Math.round(410 + progressFrac * 450);
 
-      // Directional upward gaze directly toward each photo
       const deltaX = stageX - headX;
       const normX = Math.max(-1, Math.min(1, deltaX / 520));
       const gazeX = Math.round(normX * 36);
       const gazeY = -96 + Math.round(Math.abs(normX) * 6);
       const gazeTilt = Math.round(normX * 8);
 
-      // Highlight current month pill & trigger that month's 2-second jingle tune!
+      // Highlight current month pill & trigger that month's expressive chorus jingle!
       if (slide.photoNum === 1) {
         master.to(dotSel, { fill: slide.accent, opacity: 1, duration: 0.2 }, startT);
         master.call(() => christmasMusic.playMonthlyJingle(slide.monthIndex), undefined, startT);
       }
 
       if (i === 0) {
-        // JANUARY 01: Zoom into first photo 1s after takeoff!
         master.set('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt }, startT);
         master.set(cardSel, { x: 0, scale: 0.25, scaleX: 1, opacity: 0 }, startT);
-        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.36, ease: 'power3.out' }, startT);
-        master.to(cardSel, { scale: 1.03, duration: 0.55, ease: 'sine.inOut' }, startT + 0.36);
+        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out' }, startT);
+        master.to(cardSel, { scale: 1.03, duration: 1.8, ease: 'sine.inOut' }, startT + 0.45);
       } else {
         const prevSlide = WRAPPED_SLIDES[i - 1];
         const prevCardSel = `#wrapped-card-${i - 1}`;
         const prevFaceSel = `#face-${prevSlide.reaction}`;
 
-        // Move head smoothly RIGHT -> LEFT & photo stage LEFT -> RIGHT
-        master.to('#wrapped-bean-cam', { x: headX, duration: 0.38, ease: 'power2.inOut' }, startT);
-        master.to('#wrapped-stage', { x: stageX, duration: 0.38, ease: 'power2.inOut' }, startT);
-        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.32, ease: 'power2.out' }, startT);
+        master.to('#wrapped-bean-cam', { x: headX, duration: 0.45, ease: 'power2.inOut' }, startT);
+        master.to('#wrapped-stage', { x: stageX, duration: 0.45, ease: 'power2.inOut' }, startT);
+        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.38, ease: 'power2.out' }, startT);
 
-        // Snappy SPEED BLUR MOTION + SPEED LINES burst (fits cleanly inside 1.0s cadence!)
-        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, startT - 0.05);
-        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.3, ease: 'power2.in' }, startT - 0.04);
+        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, startT - 0.06);
+        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.36, ease: 'power2.in' }, startT - 0.05);
 
-        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.05);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.1, ease: 'power2.in' }, startT - 0.05);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.14, ease: 'power2.out' }, startT + 0.12);
-        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.27);
+        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.06);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.12, ease: 'power2.in' }, startT - 0.06);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.16, ease: 'power2.out' }, startT + 0.15);
+        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.33);
 
-        // Previous photo whooshes left; next photo streaks in from right and snaps crisp!
-        master.to(prevCardSel, { x: -960, scaleX: 1.24, opacity: 0, duration: 0.2, ease: 'power2.in' }, startT - 0.04);
+        master.to(prevCardSel, { x: -960, scaleX: 1.24, opacity: 0, duration: 0.24, ease: 'power2.in' }, startT - 0.05);
         master.set(cardSel, { x: 960, scale: 1, scaleX: 1.24, opacity: 0 }, startT - 0.01);
-        master.to(cardSel, { x: 0, scaleX: 1, opacity: 1, duration: 0.24, ease: 'power3.out' }, startT + 0.03);
-        master.to(cardSel, { scale: 1.03, duration: 0.62, ease: 'sine.inOut' }, startT + 0.28);
+        master.to(cardSel, { x: 0, scaleX: 1, opacity: 1, duration: 0.3, ease: 'power3.out' }, startT + 0.03);
+        master.to(cardSel, { scale: 1.03, duration: 1.85, ease: 'sine.inOut' }, startT + 0.34);
 
-        // Swap positive face reaction cleanly (only animate swap if reaction changed)
         if (prevSlide.reaction !== slide.reaction) {
-          master.to(prevFaceSel, { opacity: 0, scale: 0.72, duration: 0.1, ease: 'power1.in' }, startT);
-          master.to(faceSel, { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2)' }, startT + 0.08);
+          master.to(prevFaceSel, { opacity: 0, scale: 0.72, duration: 0.12, ease: 'power1.in' }, startT);
+          master.to(faceSel, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, startT + 0.1);
         }
 
-        // Playful reactive speed-tilt on each photo transition
-        master.to('#wrapped-bean-head', { rotation: -8, duration: 0.1, ease: 'power2.out' }, startT);
-        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.2, ease: 'back.out(2)' }, startT + 0.1);
+        master.to('#wrapped-bean-head', { rotation: -8, duration: 0.12, ease: 'power2.out' }, startT);
+        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.24, ease: 'back.out(2)' }, startT + 0.12);
       }
     });
 
-    // Exit Wrapped Showcase right after December 02's 1 second (t = 32.0s) with matching zoom-out blur & resume Christmas BG music!
-    const SHOWCASE_END = SHOWCASE_START + WRAPPED_SLIDES.length * SLIDE_DURATION; // 32.0s
-    master.call(() => christmasMusic.resumeBg(), undefined, SHOWCASE_END);
+    // Exit Wrapped Showcase right after December 02 & start looping "Mine" by Taylor Swift at the North Pole!
+    master.call(() => christmasMusic.startLandingLoop(), undefined, SHOWCASE_END);
     master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
     master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_END - 0.04);
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);
