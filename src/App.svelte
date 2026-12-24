@@ -66,12 +66,15 @@
   function handleEnterHouse() {
     isInsideHouse = true;
     if (!isMuted) {
-      christmasMusic.startLandingLoop();
+      christmasMusic.startHouseLoop();
     }
   }
 
   function handleBackOutside() {
     isInsideHouse = false;
+    if (!isMuted) {
+      christmasMusic.start();
+    }
   }
 
   function handleToggleMusic() {

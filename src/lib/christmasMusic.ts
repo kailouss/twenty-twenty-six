@@ -1,15 +1,15 @@
 import {
-  MINE_LANDING_BPM,
-  MINE_LANDING_NOTES,
+  MINE_HOUSE_BPM,
+  MINE_HOUSE_NOTES,
   MONTHLY_SONGS,
   type JingleStep,
 } from './monthlyJingles';
 
 /**
  * Instrumental Glockenspiel / Celesta + Sleigh-Bell Synthesizer (no voice):
- *  - Departure & Takeoff: natural-tempo Christmas Jingle Medley (148 BPM)
+ *  - Departure, Takeoff & North Pole Landing: Christmas Jingle Bells loop (148 BPM)
  *  - Wrapped Showcase: 12 Monthly Chorus Jingles with authentic rhythmic phrasing
- *  - North Pole Landing & Inside House: Looped "Mine" by Taylor Swift (G Major, 121 BPM)
+ *  - Inside Gingerbread House: Looped "Mine" by Taylor Swift (G Major, 120 BPM)
  */
 
 const NOTE: Record<string, number> = {
@@ -79,13 +79,13 @@ const DEPARTURE_CHRISTMAS_NOTES: JingleStep[] = [
   { note: 'C5', beats: 4, bass: 'C4', jingle: true },
 ];
 
-type BgMode = 'departure' | 'landing-mine';
+type BgMode = 'jingle-bells' | 'house-mine';
 
 class ChristmasMusicPlayer {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private isPlayingBg = false;
-  private bgMode: BgMode = 'departure';
+  private bgMode: BgMode = 'jingle-bells';
   private isMuted = false;
   private timerId: number | null = null;
   private stepIndex = 0;
@@ -176,8 +176,8 @@ class ChristmasMusicPlayer {
   private schedule = () => {
     if (!this.isPlayingBg || !this.ctx) return;
 
-    const notes = this.bgMode === 'landing-mine' ? MINE_LANDING_NOTES : DEPARTURE_CHRISTMAS_NOTES;
-    const beatSec = 60 / (this.bgMode === 'landing-mine' ? MINE_LANDING_BPM : 148);
+    const notes = this.bgMode === 'house-mine' ? MINE_HOUSE_NOTES : DEPARTURE_CHRISTMAS_NOTES;
+    const beatSec = 60 / (this.bgMode === 'house-mine' ? MINE_HOUSE_BPM : 148);
 
     while (this.nextNoteTime < this.ctx.currentTime + 0.25) {
       const entry = notes[this.stepIndex];
@@ -200,27 +200,32 @@ class ChristmasMusicPlayer {
     this.timerId = window.setTimeout(this.schedule, 70);
   };
 
-  /** Plays the departure Christmas Jingle Bells loop */
+  /** Plays the Christmas Jingle Bells loop (departure, takeoff & North Pole landing) */
   start() {
+    if (this.isMuted) {
+      this.bgMode = 'jingle-bells';
+      return;
+    }
+    this.pauseBg();
     this.ensureContext();
-    this.bgMode = 'departure';
-    if (this.isPlayingBg || !this.ctx) return;
+    if (!this.ctx) return;
+    this.bgMode = 'jingle-bells';
     this.isPlayingBg = true;
     this.stepIndex = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.05;
     this.schedule();
   }
 
-  /** Loops "Mine" by Taylor Swift in jingle-bell style at the North Pole & inside the house */
-  startLandingLoop() {
+  /** Loops "Mine" by Taylor Swift in jingle-bell style inside the Gingerbread House */
+  startHouseLoop() {
     if (this.isMuted) {
-      this.bgMode = 'landing-mine';
+      this.bgMode = 'house-mine';
       return;
     }
     this.pauseBg();
     this.ensureContext();
     if (!this.ctx) return;
-    this.bgMode = 'landing-mine';
+    this.bgMode = 'house-mine';
     this.isPlayingBg = true;
     this.stepIndex = 0;
     this.nextNoteTime = this.ctx.currentTime + 0.06;
@@ -267,8 +272,8 @@ class ChristmasMusicPlayer {
   toggleMute(): boolean {
     this.isMuted = !this.isMuted;
     if (!this.isPlayingBg && !this.isMuted) {
-      if (this.bgMode === 'landing-mine') {
-        this.startLandingLoop();
+      if (this.bgMode === 'house-mine') {
+        this.startHouseLoop();
       } else {
         this.start();
       }

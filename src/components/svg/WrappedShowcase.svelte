@@ -1,6 +1,5 @@
 <script lang="ts">
   import { WRAPPED_MONTHS, WRAPPED_SLIDES } from '../../lib/wrappedMonths';
-  import { MONTHLY_SONGS } from '../../lib/monthlyJingles';
   import { DEFAULT_CHARACTER, darkenHex, type CharacterConfig } from '../../lib/characterConfig';
 
   interface Props {
@@ -133,10 +132,10 @@
           />
         </g>
 
-        <!-- Month + Photo # + Song Title + Year Wrapped footer caption -->
-        <rect x="-276" y="184" width="166" height="26" rx="13" fill={slide.accent} />
+        <!-- Month pill + slide counter footer caption -->
+        <rect x="-276" y="184" width="136" height="26" rx="13" fill={slide.accent} />
         <text
-          x="-193"
+          x="-208"
           y="202"
           text-anchor="middle"
           fill="#FFFFFF"
@@ -144,18 +143,7 @@
           font-weight="800"
           letter-spacing="1.1"
         >
-          {slide.month} · {slide.photoNum}/2
-        </text>
-        <text
-          x="-98"
-          y="202"
-          text-anchor="start"
-          fill="#1E2538"
-          font-size="12.5"
-          font-weight="700"
-          opacity="0.82"
-        >
-          ♪ {MONTHLY_SONGS[slide.monthIndex].title} — {MONTHLY_SONGS[slide.monthIndex].artist}
+          {slide.month}
         </text>
         <text
           x="276"

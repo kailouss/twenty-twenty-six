@@ -408,8 +408,8 @@ export function createRocketTimeline(
       }
     });
 
-    // Exit Wrapped Showcase right after December 02 & start looping "Mine" by Taylor Swift at the North Pole!
-    master.call(() => christmasMusic.startLandingLoop(), undefined, SHOWCASE_END);
+    // Exit Wrapped Showcase right after December 02 & revert North Pole landing to Jingle Bells!
+    master.call(() => christmasMusic.start(), undefined, SHOWCASE_END);
     master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
     master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_END - 0.04);
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);

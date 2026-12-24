@@ -380,45 +380,95 @@ export const MONTHLY_SONGS: MonthlySong[] = [
 ];
 
 /**
- * Looped North Pole Landing & Inside House jingle:
- * "Mine" — Taylor Swift (G Major, natural 121 BPM)
+ * Looped Inside-House music:
+ * "Mine" — Taylor Swift (exact transcription from uploaded 4-image score: G Major, 4/4, 120 BPM)
+ * Bar 1 (C):  rest(1), G5(.5), G5(.5), A5(.5), B5(.5), G5(1)
+ * Bar 2 (C):  rest(1), B5(.5), A5(.5), A5(.5), G5(.5), G5(.5), G5(.5)
+ * Bar 3 (G):  A5(.5), G5(.5), A5(1), A5(.5), B5(.5), A5(.5), G5(.5)
+ * Bar 4 (D):  rest(.5), G5(.5), B5(.5), A5(.5), A5(.5), A5(.5), G5(.5), A5(.5)
+ * Bar 5 (Em->D): rest(1), G5(.5), G5(.5), A5(1), G5(1)
+ * Bar 6 (C):  rest(.5), G5(.5), B5(.5), A5(.5), A5(.5), G5(.5), G5(.5), G5(.5)
+ * Bar 7 (G):  A5(.5), G5(.5), A5(1), A5(.5), B5(.5), A5(.5), G5(.5)
+ * Bar 8 (D):  rest(.5), B5(.5), B5(.5), A5(.5), A5(1), G5(1)
+ * Bar 9 (Em->D): rest(.5), G5(.5), B5(.5), G5(.5), D5(1), G5(1)
  */
-export const MINE_LANDING_BPM = 121;
-export const MINE_LANDING_NOTES: JingleStep[] = [
-  { note: 'B5', beats: 0.5, bass: 'C4', jingle: true },
+export const MINE_HOUSE_BPM = 120;
+export const MINE_HOUSE_NOTES: JingleStep[] = [
+  // Bar 1 (C)
+  { note: null, beats: 1.0, bass: 'C4' },
+  { note: 'G5', beats: 0.5, jingle: true },
+  { note: 'G5', beats: 0.5 },
+  { note: 'A5', beats: 0.5, bass: 'C4' },
   { note: 'B5', beats: 0.5 },
-  { note: 'B5', beats: 0.75 },
+  { note: 'G5', beats: 1.0, jingle: true },
+
+  // Bar 2 (C)
+  { note: null, beats: 1.0, bass: 'C4' },
+  { note: 'B5', beats: 0.5, jingle: true },
   { note: 'A5', beats: 0.5 },
-  { note: 'G5', beats: 0.5, bass: 'G4', jingle: true },
+  { note: 'A5', beats: 0.5, bass: 'C4' },
   { note: 'G5', beats: 0.5 },
-  { note: 'E5', beats: 0.5 },
-  { note: 'D5', beats: 0.75 },
-  { note: null, beats: 0.25 },
-  { note: 'D5', beats: 0.5, bass: 'D4', jingle: true },
+  { note: 'G5', beats: 0.5, jingle: true },
   { note: 'G5', beats: 0.5 },
+
+  // Bar 3 (G)
+  { note: 'A5', beats: 0.5, bass: 'G4', jingle: true },
   { note: 'G5', beats: 0.5 },
-  { note: 'A5', beats: 0.5 },
-  { note: 'B5', beats: 0.75, bass: 'E4', jingle: true },
-  { note: 'A5', beats: 0.5 },
-  { note: 'G5', beats: 0.5 },
-  { note: 'E5', beats: 0.5 },
-  { note: 'D5', beats: 1.0 },
-  { note: null, beats: 0.25 },
-  { note: 'B5', beats: 0.5, bass: 'C4', jingle: true },
+  { note: 'A5', beats: 1.0 },
+  { note: 'A5', beats: 0.5, bass: 'G4', jingle: true },
   { note: 'B5', beats: 0.5 },
-  { note: 'B5', beats: 0.75 },
   { note: 'A5', beats: 0.5 },
-  { note: 'G5', beats: 0.5, bass: 'G4', jingle: true },
   { note: 'G5', beats: 0.5 },
-  { note: 'E5', beats: 0.5 },
-  { note: 'D5', beats: 0.75 },
-  { note: null, beats: 0.25 },
-  { note: 'D5', beats: 0.5, bass: 'D4', jingle: true },
+
+  // Bar 4 (D)
+  { note: null, beats: 0.5, bass: 'D4' },
   { note: 'G5', beats: 0.5 },
-  { note: 'G5', beats: 0.5 },
+  { note: 'B5', beats: 0.5, jingle: true },
   { note: 'A5', beats: 0.5 },
-  { note: 'B5', beats: 0.75, bass: 'G4', jingle: true },
+  { note: 'A5', beats: 0.5, bass: 'D4' },
   { note: 'A5', beats: 0.5 },
-  { note: 'G5', beats: 2.0, bass: 'G4', jingle: true },
-  { note: null, beats: 0.5 },
+  { note: 'G5', beats: 0.5, jingle: true },
+  { note: 'A5', beats: 0.5 },
+
+  // Bar 5 (Em -> D)
+  { note: null, beats: 1.0, bass: 'E4' },
+  { note: 'G5', beats: 0.5, jingle: true },
+  { note: 'G5', beats: 0.5 },
+  { note: 'A5', beats: 1.0, bass: 'D4', jingle: true },
+  { note: 'G5', beats: 1.0 },
+
+  // Bar 6 (C)
+  { note: null, beats: 0.5, bass: 'C4' },
+  { note: 'G5', beats: 0.5 },
+  { note: 'B5', beats: 0.5, jingle: true },
+  { note: 'A5', beats: 0.5 },
+  { note: 'A5', beats: 0.5, bass: 'C4' },
+  { note: 'G5', beats: 0.5 },
+  { note: 'G5', beats: 0.5, jingle: true },
+  { note: 'G5', beats: 0.5 },
+
+  // Bar 7 (G)
+  { note: 'A5', beats: 0.5, bass: 'G4', jingle: true },
+  { note: 'G5', beats: 0.5 },
+  { note: 'A5', beats: 1.0 },
+  { note: 'A5', beats: 0.5, bass: 'G4', jingle: true },
+  { note: 'B5', beats: 0.5 },
+  { note: 'A5', beats: 0.5 },
+  { note: 'G5', beats: 0.5 },
+
+  // Bar 8 (D)
+  { note: null, beats: 0.5, bass: 'D4' },
+  { note: 'B5', beats: 0.5, jingle: true },
+  { note: 'B5', beats: 0.5 },
+  { note: 'A5', beats: 0.5 },
+  { note: 'A5', beats: 1.0, bass: 'D4', jingle: true },
+  { note: 'G5', beats: 1.0 },
+
+  // Bar 9 (Em -> D)
+  { note: null, beats: 0.5, bass: 'E4' },
+  { note: 'G5', beats: 0.5 },
+  { note: 'B5', beats: 0.5, jingle: true },
+  { note: 'G5', beats: 0.5 },
+  { note: 'D5', beats: 1.0, bass: 'D4', jingle: true },
+  { note: 'G5', beats: 1.0 },
 ];
