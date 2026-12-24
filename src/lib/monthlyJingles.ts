@@ -319,22 +319,35 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 12. DECEMBER — Santa Baby (Eartha Kitt)
+  // 12. DECEMBER — Santa Baby (Eartha Kitt) — exact transcription from uploaded score (118 BPM, ~5.85s)!
+  // Bar 1: rest(1), A4(.5), D5(.5), B4(.5), D5(.5), A4(.5), F5(.5) |
+  // Bar 2: E5(.5), F5(.5), E5(.5), F5(.5), Eb5(.5), D5(.5), B4(.5), A4(1.5 tied) |
+  // Bar 3: D5(.5), A4(1.5 tied), G4(1.0)
   {
     monthIndex: 11,
     month: 'DECEMBER',
     title: 'Santa Baby',
     artist: 'Eartha Kitt',
-    bpm: 96,
+    bpm: 118,
     notes: [
-      { note: 'G5', beats: 0.75, bass: 'C4', jingle: true },
+      { note: null, beats: 0.5 },
+      { note: 'A4', beats: 0.5, bass: 'D4', jingle: true },
+      { note: 'D5', beats: 0.5 },
+      { note: 'B4', beats: 0.5, bass: 'G4' },
+      { note: 'D5', beats: 0.5 },
+      { note: 'A4', beats: 0.5, bass: 'G4', jingle: true },
+      { note: 'F5', beats: 0.5 },
+      { note: 'E5', beats: 0.5, bass: 'C4', jingle: true },
+      { note: 'F5', beats: 0.5 },
       { note: 'E5', beats: 0.5 },
-      { note: 'C5', beats: 0.75, bass: 'A4' },
-      { note: 'D5', beats: 0.75 },
-      { note: 'E5', beats: 0.75, bass: 'D4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.75, bass: 'G4' },
-      { note: 'G5', beats: 1.25, bass: 'C4', jingle: true },
+      { note: 'F5', beats: 0.5, jingle: true },
+      { note: 'Eb5', beats: 0.5, bass: 'G4' },
+      { note: 'D5', beats: 0.5 },
+      { note: 'B4', beats: 0.5 },
+      { note: 'A4', beats: 1.5, bass: 'C4', jingle: true },
+      { note: 'D5', beats: 0.5, jingle: true },
+      { note: 'A4', beats: 1.5, bass: 'G4' },
+      { note: 'G4', beats: 1.0, bass: 'C4', jingle: true },
     ],
   },
 ];
