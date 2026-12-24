@@ -76,10 +76,11 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 3. MARCH — Golden (HUNTR/X) — transcribed directly from Image 3 (G Major / E Minor)
+  // 3. MARCH — Golden (HUNTR/X) — transcribed directly from Image 3 (G Major / E Minor) + chorus continuation ("Gonna be, gonna be golden")
   // Pickup triplet: D5(.33), D5(.33), G5(.34) |
   // Bar 1: G5(1), G5(1), G5(.75), D5(.25), D5(.75), F#5(.25) |
-  // Bar 2: F#5(1), D5(1), 6-tuplet: F#5, F#5, F#5, F#5, E5, E5 (.333 each) | Bar 3: E5(.5), D5(.5)
+  // Bar 2: F#5(1), D5(1), 6-tuplet: F#5, F#5, F#5, F#5, E5, E5 (.333 each) |
+  // Bar 3: E5(.5), D5(.5), rest(.25), F#5(.25), F#5(.25), F#5(.25), F#5(.25), E5(.25), E5(.25), E5(.25), D5(.5) [12.25 beats @ 124 BPM = 5.93s]
   {
     monthIndex: 2,
     month: 'MARCH',
@@ -105,13 +106,23 @@ export const MONTHLY_SONGS: MonthlySong[] = [
       { note: 'E5', beats: 0.33 },
       { note: 'E5', beats: 0.34 },
       { note: 'E5', beats: 0.5, bass: 'G4', jingle: true },
-      { note: 'D5', beats: 0.75 },
+      { note: 'D5', beats: 0.5 },
+      { note: null, beats: 0.25 },
+      { note: 'F#5', beats: 0.25, bass: 'D4', jingle: true },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'D5', beats: 0.5, bass: 'E4', jingle: true },
     ],
   },
 
-  // 4. APRIL — Risk It All (Bruno Mars) — transcribed directly from Image 4
+  // 4. APRIL — Risk It All (Bruno Mars) — transcribed directly from Image 4 (Chorus: "There's nothing I won't do / I'd risk it all for you") + D Major resolution
   // Bar 1: B4(.25), G5(.5), F#5(1), E5(.25), D5(.25) |
-  // Bar 2: E5(1.5), rest(.25), B4(.25), G5(.5), F#5(.5), E5(.5), D5(.5) | Bar 3: C#5(2.0)
+  // Bar 2: E5(1.5), rest(.25), B4(.25), G5(.5), F#5(.5), E5(.5), D5(.5) |
+  // Bar 3: C#5(2.0), B4(.25), C#5(.25), D5(1.0) [9.75 beats @ 98 BPM = 5.97s]
   {
     monthIndex: 3,
     month: 'APRIL',
@@ -132,6 +143,9 @@ export const MONTHLY_SONGS: MonthlySong[] = [
       { note: 'E5', beats: 0.5 },
       { note: 'D5', beats: 0.5 },
       { note: 'C#5', beats: 2.0, bass: 'A4', jingle: true },
+      { note: 'B4', beats: 0.25 },
+      { note: 'C#5', beats: 0.25 },
+      { note: 'D5', beats: 1.0, bass: 'D4', jingle: true },
     ],
   },
 
@@ -190,7 +204,7 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 7. JULY — Lifetime (Reimagined) (Ben&Ben) — exact 9-note sheet music with 8va!
+  // 7. JULY — Lifetime (Reimagined) (Ben&Ben) — exact 9-note 8va piano intro + Bar 3 G-major continuation [9.25 beats @ 94 BPM = 5.90s]
   {
     monthIndex: 6,
     month: 'JULY',
@@ -206,7 +220,13 @@ export const MONTHLY_SONGS: MonthlySong[] = [
       { note: 'F#6', beats: 0.5, jingle: true },
       { note: 'D6', beats: 0.5 },
       { note: 'B5', beats: 0.5 },
-      { note: 'D6', beats: 1.5, bass: 'B4', jingle: true },
+      { note: 'D6', beats: 1.0, bass: 'B4', jingle: true },
+      { note: 'E6', beats: 0.5, bass: 'C4', jingle: true },
+      { note: 'D6', beats: 0.5 },
+      { note: 'B5', beats: 0.5 },
+      { note: 'A5', beats: 0.5, bass: 'D4' },
+      { note: 'B5', beats: 0.5 },
+      { note: 'G5', beats: 0.75, bass: 'G4', jingle: true },
     ],
   },
 
@@ -265,9 +285,10 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 10. OCTOBER — I Just Might (Bruno Mars) — transcribed directly from Image 8 (F6 -> Gm7)
-  // Bar 1: rest(.5), C5(.5), A4(.5), G4(.5), A4(.5), G4(.5), E4(.5), C4(.25), D4(.25 tied to .5) |
-  // Bar 2: E4(1.5), rest(.5), C5(.25), C5(.25), C5(1.0) [+1 octave for crisp bell clarity]
+  // 10. OCTOBER — I Just Might (Bruno Mars) — transcribed directly from Image 8 (F6 -> Gm7) + Bar 3 return to F6 vamp [11.0 beats @ 112 BPM = 5.89s]
+  // Bar 1 (F6): rest(.5), C5(.5), A4(.5), G4(.5), A4(.5), G4(.5), E4(.5), C4(.25), D4(.25 tied to .5) |
+  // Bar 2 (Gm7): E4(1.5), rest(.5), C5(.25), C5(.25), C5(1.0) |
+  // Bar 3 (F6): A4(.5), G4(.5), A4(.5), G4(.5), E4(.5), F4(.5) [+1 octave for crisp bell clarity]
   {
     monthIndex: 9,
     month: 'OCTOBER',
@@ -289,6 +310,12 @@ export const MONTHLY_SONGS: MonthlySong[] = [
       { note: 'C6', beats: 0.25, jingle: true },
       { note: 'C6', beats: 0.25 },
       { note: 'C6', beats: 1.0, bass: 'G4', jingle: true },
+      { note: 'A5', beats: 0.5, bass: 'F4', jingle: true },
+      { note: 'G5', beats: 0.5 },
+      { note: 'A5', beats: 0.5, jingle: true },
+      { note: 'G5', beats: 0.5 },
+      { note: 'E5', beats: 0.5, bass: 'C4' },
+      { note: 'F5', beats: 0.5, bass: 'F4', jingle: true },
     ],
   },
 
