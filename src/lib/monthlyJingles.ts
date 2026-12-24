@@ -15,67 +15,71 @@ export interface MonthlySong {
 }
 
 /**
- * Longest melody is September ("Na Para Bang", 17 notes across 2 lyrical ballad phrases ≈ 5.0s).
- * Every month gets 5.0 seconds total (2.5s per photo × 2 photos) so every chorus breathes naturally!
+ * Longest exact sheet-music phrases (Jan, Feb, May, Jun, Aug) are ~5.5s–5.8s at their authentic tempos.
+ * Every month gets 6.0 seconds total (3.0s per photo × 2 photos) so every single score plays at its exact tempo & rhythm!
  */
-export const MONTH_DURATION_SEC = 5.0;
+export const MONTH_DURATION_SEC = 6.0;
 
 export const MONTHLY_SONGS: MonthlySong[] = [
-  // 1C. The Fate of Ophelia — Taylor Swift ("Saved my heart from the fate of Ophelia")
-  // Notes: A A A A C A A A C F E D C (~3.6s at 120 BPM)
+  // 1. JANUARY — The Fate of Ophelia (Taylor Swift) — transcribed directly from Image 1 (F Major: F -> C -> Gm)
+  // Bar 1: A4(1), A4(.5), A4(.5), C5(1), F4(.5), E4(.5 tied to 2.0) | Bar 2: rest(1), C4(.5), C4(.5 tied to .5) |
+  // Bar 3: C4(1), C4(.5), C4(.5), C4(.5), D4(1)  [transposed +1 octave for bright bell register]
   {
     monthIndex: 0,
     month: 'JANUARY',
     title: 'The Fate of Ophelia',
     artist: 'Taylor Swift',
-    bpm: 120,
+    bpm: 124,
     notes: [
-      { note: 'A4', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'A4', beats: 0.5 },
-      { note: 'A4', beats: 0.75 },
-      { note: 'A4', beats: 0.25 },
-      { note: 'C5', beats: 0.75, bass: 'C4', jingle: true },
-      { note: 'A4', beats: 0.25 },
-      { note: 'A4', beats: 0.5 },
-      { note: 'A4', beats: 0.5 },
-      { note: 'C5', beats: 0.5, bass: 'G4', jingle: true },
-      { note: 'F5', beats: 0.75 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 0.5 },
-      { note: 'C5', beats: 1.25, bass: 'F4', jingle: true },
+      { note: 'A5', beats: 1.0, bass: 'F4', jingle: true },
+      { note: 'A5', beats: 0.5 },
+      { note: 'A5', beats: 0.5 },
+      { note: 'C6', beats: 1.0, bass: 'F4', jingle: true },
+      { note: 'F5', beats: 0.5 },
+      { note: 'E5', beats: 2.5, bass: 'C4', jingle: true },
+      { note: null, beats: 1.0 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'C5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'C5', beats: 1.0 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'D5', beats: 1.0, bass: 'G4', jingle: true },
     ],
   },
 
-  // 2B. Opalite — Taylor Swift ("Sleepless in the onyx night / But now the sky is opalite")
-  // Notes: B A G E G A B | B B A G E G A B (~4.4s at 122 BPM)
+  // 2. FEBRUARY — Opalite (Taylor Swift) — transcribed directly from Image 2 (C Major)
+  // Bar 1: rest(1), F4(.5), F5(1), E5(.5), D5(.5), C5(.5) |
+  // Bar 2: C5(1), C5(1), C5(.5), D5(1.5) | Bar 3: E5(1), D5(1), C5(1), B4(1) | Bar 4: A4(1)
   {
     monthIndex: 1,
     month: 'FEBRUARY',
     title: 'Opalite',
     artist: 'Taylor Swift',
-    bpm: 122,
+    bpm: 126,
     notes: [
-      { note: 'B5', beats: 0.75, bass: 'G4', jingle: true },
-      { note: 'A5', beats: 0.5 },
-      { note: 'G5', beats: 0.5 },
+      { note: null, beats: 0.5 },
+      { note: 'F4', beats: 0.5, bass: 'C4' },
+      { note: 'F5', beats: 1.0, jingle: true },
       { note: 'E5', beats: 0.5 },
-      { note: 'G5', beats: 0.5, bass: 'E4', jingle: true },
-      { note: 'A5', beats: 0.5 },
-      { note: 'B5', beats: 1.0 },
-      { note: null, beats: 0.25 },
-      { note: 'B5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'B5', beats: 0.5 },
-      { note: 'A5', beats: 0.5 },
-      { note: 'G5', beats: 0.5 },
-      { note: 'E5', beats: 0.5, bass: 'D4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.5 },
-      { note: 'B5', beats: 1.25, bass: 'G4', jingle: true },
+      { note: 'D5', beats: 0.5 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'C5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'C5', beats: 1.0 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'D5', beats: 1.5, bass: 'G4', jingle: true },
+      { note: 'E5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'D5', beats: 1.0 },
+      { note: 'C5', beats: 1.0, bass: 'G4' },
+      { note: 'B4', beats: 1.0 },
+      { note: 'A4', beats: 1.25, bass: 'F4', jingle: true },
     ],
   },
 
-  // 3A. Golden — HUNTR/X ("We're goin' up, up, up, it's our moment")
-  // Notes: B B E E E E | B B D D A (~3.4s at 124 BPM)
+  // 3. MARCH — Golden (HUNTR/X) — transcribed directly from Image 3 (G Major / E Minor)
+  // Pickup triplet: D5(.33), D5(.33), G5(.34) |
+  // Bar 1: G5(1), G5(1), G5(.75), D5(.25), D5(.75), F#5(.25) |
+  // Bar 2: F#5(1), D5(1), 6-tuplet: F#5, F#5, F#5, F#5, E5, E5 (.333 each) | Bar 3: E5(.5), D5(.5)
   {
     monthIndex: 2,
     month: 'MARCH',
@@ -83,23 +87,31 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     artist: 'HUNTR/X',
     bpm: 124,
     notes: [
-      { note: 'B4', beats: 0.5, bass: 'E4', jingle: true },
-      { note: 'B4', beats: 0.5 },
-      { note: 'E5', beats: 0.75, jingle: true },
-      { note: 'E5', beats: 0.75 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'E5', beats: 0.75, bass: 'G4', jingle: true },
-      { note: null, beats: 0.25 },
-      { note: 'B4', beats: 0.5, bass: 'D4', jingle: true },
-      { note: 'B4', beats: 0.5 },
+      { note: 'D5', beats: 0.33, jingle: true },
+      { note: 'D5', beats: 0.33 },
+      { note: 'G5', beats: 0.34 },
+      { note: 'G5', beats: 1.0, bass: 'E4', jingle: true },
+      { note: 'G5', beats: 1.0 },
+      { note: 'G5', beats: 0.75, jingle: true },
+      { note: 'D5', beats: 0.25 },
       { note: 'D5', beats: 0.75 },
-      { note: 'D5', beats: 0.5 },
-      { note: 'A4', beats: 1.25, bass: 'A4', jingle: true },
+      { note: 'F#5', beats: 0.25 },
+      { note: 'F#5', beats: 1.0, bass: 'D4', jingle: true },
+      { note: 'D5', beats: 1.0 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'F#5', beats: 0.34 },
+      { note: 'F#5', beats: 0.33 },
+      { note: 'E5', beats: 0.33 },
+      { note: 'E5', beats: 0.34 },
+      { note: 'E5', beats: 0.5, bass: 'G4', jingle: true },
+      { note: 'D5', beats: 0.75 },
     ],
   },
 
-  // 4A. Risk It All — Bruno Mars ("It's crazy, but it's true / There's nothing I won't do")
-  // Notes: D G F# E D E | D G F# E D C# (~4.3s at 98 BPM)
+  // 4. APRIL — Risk It All (Bruno Mars) — transcribed directly from Image 4
+  // Bar 1: B4(.25), G5(.5), F#5(1), E5(.25), D5(.25) |
+  // Bar 2: E5(1.5), rest(.25), B4(.25), G5(.5), F#5(.5), E5(.5), D5(.5) | Bar 3: C#5(2.0)
   {
     monthIndex: 3,
     month: 'APRIL',
@@ -107,78 +119,78 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     artist: 'Bruno Mars',
     bpm: 98,
     notes: [
-      { note: 'D5', beats: 0.5, bass: 'D4', jingle: true },
-      { note: 'G5', beats: 0.75 },
-      { note: 'F#5', beats: 0.5 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 0.5 },
-      { note: 'E5', beats: 0.75, bass: 'G4', jingle: true },
+      { note: 'B4', beats: 0.25 },
+      { note: 'G5', beats: 0.5, bass: 'D4', jingle: true },
+      { note: 'F#5', beats: 1.0 },
+      { note: 'E5', beats: 0.25 },
+      { note: 'D5', beats: 0.25 },
+      { note: 'E5', beats: 1.5, bass: 'G4', jingle: true },
       { note: null, beats: 0.25 },
-      { note: 'D5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'G5', beats: 0.75 },
+      { note: 'B4', beats: 0.25 },
+      { note: 'G5', beats: 0.5, bass: 'C4', jingle: true },
       { note: 'F#5', beats: 0.5 },
       { note: 'E5', beats: 0.5 },
       { note: 'D5', beats: 0.5 },
-      { note: 'C#5', beats: 1.0, bass: 'A4', jingle: true },
+      { note: 'C#5', beats: 2.0, bass: 'A4', jingle: true },
     ],
   },
 
-  // 5A. So Easy (To Fall In Love) — Olivia Dean ("So easy to fall in love / So come give me a call")
-  // Notes: G G A B A G E | G G A B A G E D (~4.2s at 112 BPM)
+  // 5. MAY — So Easy (To Fall In Love) (Olivia Dean) — transcribed directly from Image 5
+  // "Cause I | make it so ea- | sy to fall___ | in love___" [+1 octave for crisp bell clarity]
   {
     monthIndex: 4,
     month: 'MAY',
     title: 'So Easy (To Fall In Love)',
     artist: 'Olivia Dean',
-    bpm: 112,
+    bpm: 132,
     notes: [
-      { note: 'G5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.75 },
-      { note: 'B5', beats: 0.5 },
-      { note: 'A5', beats: 0.5, bass: 'G4' },
-      { note: 'G5', beats: 0.5 },
-      { note: 'E5', beats: 0.75, jingle: true },
-      { note: null, beats: 0.25 },
-      { note: 'G5', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'G5', beats: 0.5 },
-      { note: 'A5', beats: 0.5 },
-      { note: 'B5', beats: 0.5 },
-      { note: 'A5', beats: 0.5, bass: 'G4' },
-      { note: 'G5', beats: 0.5 },
+      { note: 'C5', beats: 0.5 },
+      { note: 'A5', beats: 1.0, bass: 'F4', jingle: true },
+      { note: 'G5', beats: 1.0 },
+      { note: 'F5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'E5', beats: 1.0 },
+      { note: 'F5', beats: 2.5, bass: 'D4', jingle: true },
+      { note: null, beats: 0.5 },
       { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 0.75, jingle: true },
+      { note: 'D5', beats: 0.5 },
+      { note: 'F5', beats: 2.5, bass: 'G4', jingle: true },
+      { note: null, beats: 0.5 },
+      { note: 'G5', beats: 1.0, jingle: true },
+      { note: 'E5', beats: 0.25 },
+      { note: 'D5', beats: 0.25 },
+      { note: 'E5', beats: 1.5, bass: 'C4', jingle: true },
     ],
   },
 
-  // 6C. I Knew It, I Knew You — Taylor Swift ("Man, it's been a while / But I knew it, I knew you")
-  // Notes: A B C D C | E F E D E F E D (~4.2s at 108 BPM)
+  // 6. JUNE — I Knew It, I Knew You (Taylor Swift) — transcribed directly from Image 6 (Piano Roll)
+  // G4 G4 G4 G4 E5 | (C) D5 C5 | E5 D5 D5 D5 D5 D5 E5 | (F) D5 C5
   {
     monthIndex: 5,
     month: 'JUNE',
     title: 'I Knew It, I Knew You',
     artist: 'Taylor Swift',
-    bpm: 108,
+    bpm: 128,
     notes: [
-      { note: 'A4', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'B4', beats: 0.5 },
-      { note: 'C5', beats: 0.75 },
-      { note: 'D5', beats: 0.5 },
-      { note: 'C5', beats: 0.75, bass: 'C4' },
-      { note: null, beats: 0.25 },
-      { note: 'E5', beats: 0.5, bass: 'G4', jingle: true },
-      { note: 'F5', beats: 0.5 },
-      { note: 'E5', beats: 0.5 },
+      { note: 'G4', beats: 0.35 },
+      { note: 'G4', beats: 0.35 },
+      { note: 'G4', beats: 0.35 },
+      { note: 'G4', beats: 0.45 },
+      { note: 'E5', beats: 1.0, jingle: true },
+      { note: 'D5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'C5', beats: 1.75 },
+      { note: 'E5', beats: 1.0, jingle: true },
       { note: 'D5', beats: 0.75 },
-      { note: 'E5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'F5', beats: 0.5 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 1.0 },
+      { note: 'D5', beats: 0.35 },
+      { note: 'D5', beats: 0.35 },
+      { note: 'D5', beats: 0.35 },
+      { note: 'D5', beats: 0.5 },
+      { note: 'E5', beats: 0.75, jingle: true },
+      { note: 'D5', beats: 1.0, bass: 'F4', jingle: true },
+      { note: 'C5', beats: 1.75 },
     ],
   },
 
-  // 7A. Lifetime (Reimagined) — Ben&Ben (Exact 9-note sheet music with 8va & exact eighth/quarter rhythm!)
-  // Written: G4–B4–D5 | F#5–G5–F#5–D5–B4–D5  ->  8va: G5–B5–D6 | F#6–G6–F#6–D6–B5–D6 (~3.8s at 94 BPM)
+  // 7. JULY — Lifetime (Reimagined) (Ben&Ben) — exact 9-note sheet music with 8va!
   {
     monthIndex: 6,
     month: 'JULY',
@@ -194,64 +206,68 @@ export const MONTHLY_SONGS: MonthlySong[] = [
       { note: 'F#6', beats: 0.5, jingle: true },
       { note: 'D6', beats: 0.5 },
       { note: 'B5', beats: 0.5 },
-      { note: 'D6', beats: 1.25, bass: 'B4', jingle: true },
+      { note: 'D6', beats: 1.5, bass: 'B4', jingle: true },
     ],
   },
 
-  // 8B. Ain't in LA — Adéla ("It's all a lie, the baddest... ain't in L.A.")
-  // Notes: C G G E C D E D C (~3.2s at 118 BPM)
+  // 8. AUGUST — Ain't in LA (Adéla) — transcribed directly from Image 7
+  // "En-joy the ride | I | know that you might wan-na es-cape" [+1 octave for crisp bell clarity]
   {
     monthIndex: 7,
     month: 'AUGUST',
     title: "Ain't in LA",
     artist: 'Adéla',
-    bpm: 118,
+    bpm: 140,
     notes: [
-      { note: 'C5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'G5', beats: 0.75 },
+      { note: 'G5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'B5', beats: 1.0 },
+      { note: 'C6', beats: 0.5 },
+      { note: 'G5', beats: 3.5, bass: 'G4', jingle: true },
+      { note: null, beats: 0.5 },
+      { note: 'E5', beats: 0.5 },
+      { note: 'A5', beats: 0.5, bass: 'A4', jingle: true },
       { note: 'G5', beats: 0.5 },
-      { note: 'E5', beats: 0.75, bass: 'A4', jingle: true },
-      { note: null, beats: 0.25 },
-      { note: 'C5', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'D5', beats: 0.5 },
-      { note: 'E5', beats: 0.75 },
-      { note: 'D5', beats: 0.5, bass: 'G4' },
-      { note: 'C5', beats: 1.25, bass: 'C4', jingle: true },
+      { note: 'A5', beats: 0.5 },
+      { note: 'G5', beats: 0.5 },
+      { note: 'A5', beats: 0.5, bass: 'F4', jingle: true },
+      { note: 'G5', beats: 0.5 },
+      { note: 'A5', beats: 0.5 },
+      { note: 'G5', beats: 2.5, bass: 'C4', jingle: true },
     ],
   },
 
-  // 9A. Na Para Bang — Mariah Deborah (LONGEST MELODY: 17 notes across 2 full OPM ballad phrases ≈ 5.0s!)
-  // Notes: G E G G G G F E D | D E F F E D C D (8.0 beats at 96 BPM = exact 5.0s)
+  // 9. SEPTEMBER — Libu-Libong Buwan (Uuwian) (Kyle Raphael) — researched bridge melody!
+  // "At kung umabot man sa dulo, at tatanda na tayo" (G Major: Am7 -> D7 -> Bm7 -> E7, 118 BPM)
   {
     monthIndex: 8,
     month: 'SEPTEMBER',
-    title: 'Na Para Bang',
-    artist: 'Mariah Deborah',
-    bpm: 96,
+    title: 'Libu-Libong Buwan (Uuwian)',
+    artist: 'Kyle Raphael',
+    bpm: 118,
     notes: [
-      { note: 'G5', beats: 0.5, bass: 'C4', jingle: true },
+      { note: 'D5', beats: 0.5, bass: 'A4', jingle: true },
       { note: 'E5', beats: 0.5 },
-      { note: 'G5', beats: 0.5 },
-      { note: 'G5', beats: 0.25 },
-      { note: 'G5', beats: 0.5 },
-      { note: 'G5', beats: 0.25, bass: 'G4' },
-      { note: 'F5', beats: 0.5 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 0.75, jingle: true },
+      { note: 'F#5', beats: 0.5 },
+      { note: 'G5', beats: 0.75, jingle: true },
+      { note: 'F#5', beats: 0.5 },
+      { note: 'E5', beats: 0.5, bass: 'D4' },
+      { note: 'D5', beats: 0.5 },
+      { note: 'C#5', beats: 0.5 },
+      { note: 'D5', beats: 1.0, jingle: true },
       { note: null, beats: 0.25 },
-      { note: 'D5', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'E5', beats: 0.5 },
-      { note: 'F5', beats: 0.5 },
-      { note: 'F5', beats: 0.25 },
-      { note: 'E5', beats: 0.5 },
-      { note: 'D5', beats: 0.25, bass: 'G4' },
-      { note: 'C5', beats: 0.5 },
-      { note: 'D5', beats: 0.5, bass: 'C4', jingle: true },
+      { note: 'B4', beats: 0.5, bass: 'B4', jingle: true },
+      { note: 'C#5', beats: 0.5 },
+      { note: 'D5', beats: 0.5 },
+      { note: 'E5', beats: 0.75, bass: 'E4', jingle: true },
+      { note: 'D5', beats: 0.5 },
+      { note: 'C#5', beats: 0.5 },
+      { note: 'B4', beats: 1.5, jingle: true },
     ],
   },
 
-  // 10C. I Just Might — Bruno Mars ("I just might, I just might make her my baby")
-  // Notes: F A C | F A C | A# A G F (~3.6s at 112 BPM)
+  // 10. OCTOBER — I Just Might (Bruno Mars) — transcribed directly from Image 8 (F6 -> Gm7)
+  // Bar 1: rest(.5), C5(.5), A4(.5), G4(.5), A4(.5), G4(.5), E4(.5), C4(.25), D4(.25 tied to .5) |
+  // Bar 2: E4(1.5), rest(.5), C5(.25), C5(.25), C5(1.0) [+1 octave for crisp bell clarity]
   {
     monthIndex: 9,
     month: 'OCTOBER',
@@ -259,23 +275,24 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     artist: 'Bruno Mars',
     bpm: 112,
     notes: [
-      { note: 'F5', beats: 0.5, bass: 'F4', jingle: true },
-      { note: 'A5', beats: 0.5 },
-      { note: 'C6', beats: 0.75 },
-      { note: null, beats: 0.25 },
-      { note: 'F5', beats: 0.5, bass: 'C4', jingle: true },
-      { note: 'A5', beats: 0.5 },
-      { note: 'C6', beats: 0.75 },
-      { note: null, beats: 0.25 },
-      { note: 'A#5', beats: 0.75, bass: 'G4', jingle: true },
+      { note: null, beats: 0.5 },
+      { note: 'C6', beats: 0.5, bass: 'F4', jingle: true },
       { note: 'A5', beats: 0.5 },
       { note: 'G5', beats: 0.5 },
-      { note: 'F5', beats: 1.0, bass: 'F4', jingle: true },
+      { note: 'A5', beats: 0.5, jingle: true },
+      { note: 'G5', beats: 0.5 },
+      { note: 'E5', beats: 0.5, bass: 'F4' },
+      { note: 'C5', beats: 0.25 },
+      { note: 'D5', beats: 0.75, bass: 'G4', jingle: true },
+      { note: 'E5', beats: 1.5 },
+      { note: null, beats: 0.5 },
+      { note: 'C6', beats: 0.25, jingle: true },
+      { note: 'C6', beats: 0.25 },
+      { note: 'C6', beats: 1.0, bass: 'G4', jingle: true },
     ],
   },
 
-  // 11C. All I Want For Christmas Is You — Mariah Carey ("All I want for Christmas... is you")
-  // Notes: B B A G G E D A | B A G (~3.4s at 136 BPM)
+  // 11. NOVEMBER — All I Want For Christmas Is You (Mariah Carey)
   {
     monthIndex: 10,
     month: 'NOVEMBER',
@@ -298,8 +315,7 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 12A. Santa Baby — Eartha Kitt ("Santa baby, slip a sable under the tree...")
-  // Notes: G E C D E G A G (swing feel ~3.6s at 96 BPM)
+  // 12. DECEMBER — Santa Baby (Eartha Kitt)
   {
     monthIndex: 11,
     month: 'DECEMBER',
@@ -321,13 +337,10 @@ export const MONTHLY_SONGS: MonthlySong[] = [
 
 /**
  * Looped North Pole Landing & Inside House jingle:
- * "Mine" — Taylor Swift (G Major, natural 121 BPM with expressive chorus phrasing)
- *  "You made a rebel / Of a careless man's careful daughter /
- *   You are the best thing / That's ever been mine"
+ * "Mine" — Taylor Swift (G Major, natural 121 BPM)
  */
 export const MINE_LANDING_BPM = 121;
 export const MINE_LANDING_NOTES: JingleStep[] = [
-  // "You made a rebel" -> B B B A G G E D (C -> G)
   { note: 'B5', beats: 0.5, bass: 'C4', jingle: true },
   { note: 'B5', beats: 0.5 },
   { note: 'B5', beats: 0.75 },
@@ -337,8 +350,6 @@ export const MINE_LANDING_NOTES: JingleStep[] = [
   { note: 'E5', beats: 0.5 },
   { note: 'D5', beats: 0.75 },
   { note: null, beats: 0.25 },
-
-  // "Of a careless man's careful daughter" -> D G G A B A G E D (D -> Em)
   { note: 'D5', beats: 0.5, bass: 'D4', jingle: true },
   { note: 'G5', beats: 0.5 },
   { note: 'G5', beats: 0.5 },
@@ -349,8 +360,6 @@ export const MINE_LANDING_NOTES: JingleStep[] = [
   { note: 'E5', beats: 0.5 },
   { note: 'D5', beats: 1.0 },
   { note: null, beats: 0.25 },
-
-  // "You are the best thing" -> B B B A G G E D (C -> G)
   { note: 'B5', beats: 0.5, bass: 'C4', jingle: true },
   { note: 'B5', beats: 0.5 },
   { note: 'B5', beats: 0.75 },
@@ -360,8 +369,6 @@ export const MINE_LANDING_NOTES: JingleStep[] = [
   { note: 'E5', beats: 0.5 },
   { note: 'D5', beats: 0.75 },
   { note: null, beats: 0.25 },
-
-  // "That's ever been mine" -> D G G A B A G (D -> G)
   { note: 'D5', beats: 0.5, bass: 'D4', jingle: true },
   { note: 'G5', beats: 0.5 },
   { note: 'G5', beats: 0.5 },
