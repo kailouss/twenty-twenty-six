@@ -42,10 +42,14 @@
     if (!timeline) return;
     hasStarted = true;
     hasFinished = false;
-    if (!isMuted) {
-      christmasMusic.start();
-    }
     timeline.play(0);
+    if (!isMuted) {
+      try {
+        christmasMusic.start();
+      } catch (err) {
+        console.error('Music start error:', err);
+      }
+    }
   }
 
   function handleReplay() {

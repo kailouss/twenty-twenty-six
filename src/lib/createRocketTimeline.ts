@@ -351,7 +351,7 @@ export function createRocketTimeline(
     // Photo stage glides steadily LEFT -> RIGHT while character head glides opposite RIGHT -> LEFT
     const showcaseSpan = SHOWCASE_END - SHOWCASE_START;
     master.to('#wrapped-stage', { x: 860, duration: showcaseSpan, ease: 'none' }, SHOWCASE_START);
-    master.to('#wrapped-bean-cam', { x: 220, duration: showcaseSpan, ease: 'none' }, SHOWCASE_START);
+    master.to('#wrapped-bean-cam', { x: 220, duration: showcaseSpan - 0.45, ease: 'none' }, SHOWCASE_START + 0.45);
 
     // Iterate all 24 photos (2 per month × 3.0s each = 6.0s per month) with clean fade in/out!
     const lastIdx = WRAPPED_SLIDES.length - 1; // 23

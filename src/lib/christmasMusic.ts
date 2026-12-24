@@ -285,7 +285,7 @@ class ChristmasMusicPlayer {
       const chordFilter = this.ctx.createBiquadFilter();
       chordFilter.type = 'lowpass';
       chordFilter.frequency.setValueAtTime(1750, startT);
-      chordFilter.exponentialRampToValueAtTime(920, startT + hold * 0.8);
+      chordFilter.frequency.exponentialRampToValueAtTime(920, startT + hold * 0.8);
 
       const env = this.ctx.createGain();
       env.gain.setValueAtTime(0.0001, startT);
