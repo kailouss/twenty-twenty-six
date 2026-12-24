@@ -292,26 +292,30 @@ export const MONTHLY_SONGS: MonthlySong[] = [
     ],
   },
 
-  // 11. NOVEMBER — All I Want For Christmas Is You (Mariah Carey)
+  // 11. NOVEMBER — All I Want For Christmas Is You (Mariah Carey) — exact transcription from both uploaded scores (G Major, 150 BPM)!
+  // Image 1: G5(1) A5(1) F#5(1) G5(.5) E5(1.0) F#5(1) D#5(1.5) F#5(1)
+  // Image 2: G5(1) A5(1) F#5(1) G5(.5) E5(1.0) F#5(1.5)  [14 beats at 150 BPM = 5.6s!]
   {
     monthIndex: 10,
     month: 'NOVEMBER',
     title: 'All I Want For Christmas Is You',
     artist: 'Mariah Carey',
-    bpm: 136,
+    bpm: 150,
     notes: [
-      { note: 'B5', beats: 0.5, bass: 'G4', jingle: true },
-      { note: 'B5', beats: 0.5 },
-      { note: 'A5', beats: 0.75 },
+      { note: 'G5', beats: 1.0, bass: 'G4', jingle: true },
+      { note: 'A5', beats: 1.0 },
+      { note: 'F#5', beats: 1.0, bass: 'G4', jingle: true },
       { note: 'G5', beats: 0.5 },
-      { note: 'G5', beats: 0.5, bass: 'E4', jingle: true },
-      { note: 'E5', beats: 0.75 },
-      { note: 'D5', beats: 0.5 },
-      { note: 'A5', beats: 1.0, bass: 'C4', jingle: true },
-      { note: null, beats: 0.5 },
-      { note: 'B5', beats: 0.5, bass: 'D4', jingle: true },
-      { note: 'A5', beats: 0.5 },
-      { note: 'G5', beats: 1.25, bass: 'G4', jingle: true },
+      { note: 'E5', beats: 1.0, bass: 'G4', jingle: true },
+      { note: 'F#5', beats: 1.0, bass: 'A4' },
+      { note: 'D#5', beats: 1.5, bass: 'B4', jingle: true },
+      { note: 'F#5', beats: 1.0, bass: 'B4' },
+      { note: 'G5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'A5', beats: 1.0 },
+      { note: 'F#5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'G5', beats: 0.5 },
+      { note: 'E5', beats: 1.0, bass: 'C4', jingle: true },
+      { note: 'F#5', beats: 1.5, bass: 'D4', jingle: true },
     ],
   },
 
