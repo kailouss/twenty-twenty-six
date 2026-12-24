@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { WRAPPED_MONTHS } from './wrappedMonths';
+import { WRAPPED_SLIDES } from './wrappedMonths';
 
 export const TOTAL_DURATION = 38.5;
 
@@ -229,7 +229,6 @@ export function createRocketTimeline(
     master.set('#wrapped-bean-cam', { x: 520, y: 450, opacity: 0, scale: 0.22, attr: { filter: 'none' }, transformOrigin: '50% 50%' }, 0);
     master.set('#wrapped-bean-head', { rotation: 0, y: 0, transformOrigin: '50% 60%' }, 0);
     master.set('#wrapped-faces', { x: -34, y: -92, rotation: -6, transformOrigin: '50% 50%' }, 0);
-    master.set('#fx-head-explode', { opacity: 0, scale: 0.2, transformOrigin: '50% 100%' }, 0);
     master.set('.face-reaction', { opacity: 0, scale: 0.75, transformOrigin: '50% 50%' }, 0);
     master.set('#face-big-smile', { opacity: 1, scale: 1 }, 0);
     master.set('#wrapped-speed-burst', { opacity: 0, x: 0 }, 0);
@@ -306,54 +305,51 @@ export function createRocketTimeline(
     );
 
     // =========================================================================
-    // ACT 3: 12-MONTH WRAPPED PHOTO SHOWCASE (8.0s – 32.0s = 12 × 2.0s)
-    // Storyboard:
-    //  - Literal camera ZOOM-IN with blur motion from sleigh -> zoomed-in bean head + January
-    //  - Bean body stays facing forward while its face/gaze looks UP directly at the photo
-    //    (looking back up-left when photo is behind it, straight up overhead, up-right when ahead!)
+    // ACT 3: 24-PHOTO WRAPPED SHOWCASE (8.0s – 32.0s = 12 months × 2 photos × 1.0s)
+    //  - 1.0 second per photo = exact 24.0s showcase!
+    //  - Head glides smoothly RIGHT -> LEFT while photos shift UPPER-LEFT -> UPPER-RIGHT
+    //  - All-positive expressive face reactions looking UP directly at each photo!
     // =========================================================================
     const SHOWCASE_START = 8.0;
-    const MONTH_DURATION = 2.0;
+    const SLIDE_DURATION = 1.0;
 
     // LITERAL ZOOM-IN WITH BLUR MOTION from sleigh (Frame A) -> zoomed-in bean head (Frame B)!
     master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, SHOWCASE_START - 0.25);
-    master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.55, ease: 'power2.in' }, SHOWCASE_START - 0.25);
+    master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.5, ease: 'power2.in' }, SHOWCASE_START - 0.25);
 
-    // Sleigh zooms hugely toward camera with blur and dissolves seamlessly into zoomed-in bean head
     master.set('#sleigh-group', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_START - 0.25);
     master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_START - 0.1);
-    master.to('#bean-blur-node', { attr: { stdDeviation: '18 10' }, duration: 0.22, ease: 'power2.in' }, SHOWCASE_START - 0.25);
-    master.to('#bean-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.28, ease: 'power2.out' }, SHOWCASE_START + 0.26);
-    master.set('#sleigh-group', { attr: { filter: 'none' } }, SHOWCASE_START + 0.55);
-    master.set('#wrapped-bean-cam', { attr: { filter: 'none' } }, SHOWCASE_START + 0.55);
+    master.to('#bean-blur-node', { attr: { stdDeviation: '18 10' }, duration: 0.2, ease: 'power2.in' }, SHOWCASE_START - 0.25);
+    master.to('#bean-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.24, ease: 'power2.out' }, SHOWCASE_START + 0.22);
+    master.set('#sleigh-group', { attr: { filter: 'none' } }, SHOWCASE_START + 0.48);
+    master.set('#wrapped-bean-cam', { attr: { filter: 'none' } }, SHOWCASE_START + 0.48);
 
     master.to(
       '#sleigh-group',
-      { x: 960, y: 590, scale: 3.4, opacity: 0, duration: 0.48, ease: 'power3.in' },
+      { x: 960, y: 590, scale: 3.4, opacity: 0, duration: 0.45, ease: 'power3.in' },
       SHOWCASE_START - 0.22
     );
 
-    master.to('#wrapped-showcase', { opacity: 1, duration: 0.22, ease: 'power1.out' }, SHOWCASE_START - 0.08);
-    // Bean head literally zooms in from the sleigh rider's scale & position into Frame B (bottom-right)
+    master.to('#wrapped-showcase', { opacity: 1, duration: 0.2, ease: 'power1.out' }, SHOWCASE_START - 0.08);
     master.to(
       '#wrapped-bean-cam',
-      { x: 1040, y: 645, scale: 1, opacity: 1, duration: 0.56, ease: 'power3.out' },
+      { x: 1040, y: 645, scale: 1, opacity: 1, duration: 0.5, ease: 'power3.out' },
       SHOWCASE_START - 0.08
     );
 
-    // Gentle living bob on the zoomed-in astronaut bean head throughout all 12 months
-    for (let t = SHOWCASE_START + 0.6; t < SHOWCASE_START + 23.6; t += 1.0) {
+    // Gentle living bob on the zoomed-in astronaut bean head throughout all 24s
+    for (let t = SHOWCASE_START + 0.5; t < SHOWCASE_START + 23.5; t += 1.0) {
       master.to('#wrapped-bean-head', { y: -10, duration: 0.5, ease: 'sine.inOut' }, t);
       master.to('#wrapped-bean-head', { y: 4, duration: 0.5, ease: 'sine.inOut' }, t + 0.5);
     }
 
-    // Iterate all 12 months (January .. December), 2.0s each
-    const lastIdx = WRAPPED_MONTHS.length - 1; // 11
-    WRAPPED_MONTHS.forEach((m, i) => {
-      const startT = SHOWCASE_START + i * MONTH_DURATION;
+    // Iterate all 24 photos (2 per month, 1.0s each = 24.0s total)
+    const lastIdx = WRAPPED_SLIDES.length - 1; // 23
+    WRAPPED_SLIDES.forEach((slide, i) => {
+      const startT = SHOWCASE_START + i * SLIDE_DURATION;
       const cardSel = `#wrapped-card-${i}`;
-      const dotSel = `#wrapped-dot-${i}`;
-      const faceSel = `#face-${m.reaction}`;
+      const dotSel = `#wrapped-dot-${slide.monthIndex}`;
+      const faceSel = `#face-${slide.reaction}`;
       const progressFrac = i / lastIdx;
 
       // Head travels progressively RIGHT (1040) -> LEFT (220)
@@ -361,82 +357,63 @@ export function createRocketTimeline(
       // Photo stage shifts opposite: UPPER-LEFT (410) -> UPPER-RIGHT (860)
       const stageX = Math.round(410 + progressFrac * 450);
 
-      // Compute directional gaze so the face ALWAYS looks UP and directly AT the photo!
-      // When photo is behind (stageX < headX), face turns back (negative X) while body stays facing forward.
-      // When photo is ahead (stageX > headX), face looks forward & up (positive X).
-      const deltaX = stageX - headX; // -630 in Jan -> +640 in Dec
+      // Directional upward gaze directly toward each photo
+      const deltaX = stageX - headX;
       const normX = Math.max(-1, Math.min(1, deltaX / 520));
-      const gazeX = Math.round(normX * 36); // -36px (looking back left) -> +36px (looking forward right)
-      const gazeY = -96 + Math.round(Math.abs(normX) * 6); // lifted upward glancing at photo above!
-      const gazeTilt = Math.round(normX * 8); // subtle natural head-turn angle toward photo
+      const gazeX = Math.round(normX * 36);
+      const gazeY = -96 + Math.round(Math.abs(normX) * 6);
+      const gazeTilt = Math.round(normX * 8);
 
-      // Highlight current month in the 12-segment Wrapped progress bar
-      master.to(dotSel, { fill: m.accent, opacity: 1, duration: 0.25 }, startT);
+      // Highlight current month pill on the 12-segment Wrapped progress bar
+      if (slide.photoNum === 1) {
+        master.to(dotSel, { fill: slide.accent, opacity: 1, duration: 0.2 }, startT);
+      }
 
       if (i === 0) {
-        // JANUARY (Frame B): Zoom smoothly into the first photo 1s after takeoff, bean looking UP & BACK at it!
+        // JANUARY 01: Zoom into first photo 1s after takeoff!
         master.set('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt }, startT);
-        master.set(cardSel, { x: 0, scale: 0.22, scaleX: 1, opacity: 0 }, startT);
-        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' }, startT);
-        master.to(cardSel, { scale: 1.03, duration: 1.2, ease: 'sine.inOut' }, startT + 0.65);
+        master.set(cardSel, { x: 0, scale: 0.25, scaleX: 1, opacity: 0 }, startT);
+        master.to(cardSel, { scale: 1, opacity: 1, duration: 0.36, ease: 'power3.out' }, startT);
+        master.to(cardSel, { scale: 1.03, duration: 0.55, ease: 'sine.inOut' }, startT + 0.36);
       } else {
+        const prevSlide = WRAPPED_SLIDES[i - 1];
         const prevCardSel = `#wrapped-card-${i - 1}`;
-        const prevFaceSel = `#face-${WRAPPED_MONTHS[i - 1].reaction}`;
+        const prevFaceSel = `#face-${prevSlide.reaction}`;
 
-        // Move head progressively RIGHT -> LEFT & photo stage LEFT -> RIGHT!
-        master.to('#wrapped-bean-cam', { x: headX, duration: 0.55, ease: 'power2.inOut' }, startT);
-        master.to('#wrapped-stage', { x: stageX, duration: 0.55, ease: 'power2.inOut' }, startT);
-        // Smoothly steer the bean's upward gaze directly toward the new photo position (looking back when photo is behind!)
-        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.45, ease: 'power2.out' }, startT);
+        // Move head smoothly RIGHT -> LEFT & photo stage LEFT -> RIGHT
+        master.to('#wrapped-bean-cam', { x: headX, duration: 0.38, ease: 'power2.inOut' }, startT);
+        master.to('#wrapped-stage', { x: stageX, duration: 0.38, ease: 'power2.inOut' }, startT);
+        master.to('#wrapped-faces', { x: gazeX, y: gazeY, rotation: gazeTilt, duration: 0.32, ease: 'power2.out' }, startT);
 
-        // SPEED BLUR MOTION + SPEED LINES WARP TRANSITION between months!
-        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.95 }, startT - 0.08);
-        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.42, ease: 'power2.in' }, startT - 0.06);
+        // Snappy SPEED BLUR MOTION + SPEED LINES burst (fits cleanly inside 1.0s cadence!)
+        master.set('#wrapped-speed-burst', { x: 260, opacity: 0.9 }, startT - 0.05);
+        master.to('#wrapped-speed-burst', { x: -1280, opacity: 0, duration: 0.3, ease: 'power2.in' }, startT - 0.04);
 
-        // Directional horizontal SVG motion blur spikes & clears on snap-in (filter active only during transition for 60 FPS!)
-        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.08);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '28 0' }, duration: 0.14, ease: 'power2.in' }, startT - 0.08);
-        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.2, ease: 'power2.out' }, startT + 0.18);
-        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.39);
+        master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, startT - 0.05);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.1, ease: 'power2.in' }, startT - 0.05);
+        master.to('#wrapped-blur-node', { attr: { stdDeviation: '0 0' }, duration: 0.14, ease: 'power2.out' }, startT + 0.12);
+        master.set('#wrapped-stage', { attr: { filter: 'none' } }, startT + 0.27);
 
-        // Previous month whooshes out to the left with horizontal stretch
-        master.to(
-          prevCardSel,
-          { x: -960, scaleX: 1.28, opacity: 0, duration: 0.28, ease: 'power2.in' },
-          startT - 0.06
-        );
+        // Previous photo whooshes left; next photo streaks in from right and snaps crisp!
+        master.to(prevCardSel, { x: -960, scaleX: 1.24, opacity: 0, duration: 0.2, ease: 'power2.in' }, startT - 0.04);
+        master.set(cardSel, { x: 960, scale: 1, scaleX: 1.24, opacity: 0 }, startT - 0.01);
+        master.to(cardSel, { x: 0, scaleX: 1, opacity: 1, duration: 0.24, ease: 'power3.out' }, startT + 0.03);
+        master.to(cardSel, { scale: 1.03, duration: 0.62, ease: 'sine.inOut' }, startT + 0.28);
 
-        // Next month streaks in from the right and snaps crisp!
-        master.set(cardSel, { x: 960, scale: 1, scaleX: 1.28, opacity: 0 }, startT - 0.02);
-        master.to(
-          cardSel,
-          { x: 0, scaleX: 1, opacity: 1, duration: 0.34, ease: 'power3.out' },
-          startT + 0.04
-        );
-        master.to(cardSel, { scale: 1.03, duration: 1.45, ease: 'sine.inOut' }, startT + 0.42);
-
-        // Swap expressive face reaction with a lively pop!
-        master.to(prevFaceSel, { opacity: 0, scale: 0.7, duration: 0.14, ease: 'power1.in' }, startT);
-        master.to(faceSel, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2.2)' }, startT + 0.12);
-
-        // Special comic burst for 'head-explode' reaction (September)!
-        if (m.reaction === 'head-explode') {
-          master.to('#fx-head-explode', { opacity: 1, scale: 1.08, duration: 0.32, ease: 'back.out(2.2)' }, startT + 0.14);
-          master.to('#wrapped-bean-head', { rotation: -8, duration: 0.08 }, startT + 0.14);
-          master.to('#wrapped-bean-head', { rotation: 8, duration: 0.08 }, startT + 0.22);
-          master.to('#wrapped-bean-head', { rotation: -5, duration: 0.08 }, startT + 0.3);
-          master.to('#wrapped-bean-head', { rotation: 0, duration: 0.12 }, startT + 0.38);
-          master.to('#fx-head-explode', { opacity: 0, scale: 0.3, duration: 0.25 }, startT + 1.85);
-        } else {
-          // Cute reactive speed-tilt on normal month transitions
-          master.to('#wrapped-bean-head', { rotation: -9, duration: 0.14, ease: 'power2.out' }, startT);
-          master.to('#wrapped-bean-head', { rotation: 0, duration: 0.28, ease: 'back.out(2)' }, startT + 0.14);
+        // Swap positive face reaction cleanly (only animate swap if reaction changed)
+        if (prevSlide.reaction !== slide.reaction) {
+          master.to(prevFaceSel, { opacity: 0, scale: 0.72, duration: 0.1, ease: 'power1.in' }, startT);
+          master.to(faceSel, { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2)' }, startT + 0.08);
         }
+
+        // Playful reactive speed-tilt on each photo transition
+        master.to('#wrapped-bean-head', { rotation: -8, duration: 0.1, ease: 'power2.out' }, startT);
+        master.to('#wrapped-bean-head', { rotation: 0, duration: 0.2, ease: 'back.out(2)' }, startT + 0.1);
       }
     });
 
-    // Exit Wrapped Showcase right after December's 2 seconds (t = 32.0s) with matching zoom-out blur!
-    const SHOWCASE_END = SHOWCASE_START + WRAPPED_MONTHS.length * MONTH_DURATION; // 32.0s
+    // Exit Wrapped Showcase right after December 02's 1 second (t = 32.0s) with matching zoom-out blur!
+    const SHOWCASE_END = SHOWCASE_START + WRAPPED_SLIDES.length * SLIDE_DURATION; // 32.0s
     master.set('#wrapped-stage', { attr: { filter: 'url(#wrapped-motion-blur)' } }, SHOWCASE_END - 0.06);
     master.set('#wrapped-bean-cam', { attr: { filter: 'url(#bean-zoom-blur)' } }, SHOWCASE_END - 0.04);
     master.to('#wrapped-blur-node', { attr: { stdDeviation: '26 0' }, duration: 0.14 }, SHOWCASE_END - 0.06);
